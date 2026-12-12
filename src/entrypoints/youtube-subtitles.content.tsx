@@ -8,7 +8,7 @@ export default defineContentScript({
   cssInjectionMode: "ui",
   async main(ctx) {
     const ui = await createShadowRootUi(ctx, {
-      name: "hakkutsu-youtube-subtitles-host",
+      name: "hakku-youtube-subtitles-host",
       position: "inline",
       anchor: "#movie_player, .html5-video-player",
       css: cssText + youtubeSubtitleCss,

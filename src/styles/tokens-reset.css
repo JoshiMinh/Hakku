@@ -1,13 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap');
 
 /*
- * Hakkutsu Design System
+ * Hakku Design System
  * Dark-mode-first Japanese aesthetic with warm accents.
  */
 
 /* ── Design Tokens ─────────────────────────────────────────────── */
 
-:root, :host, #hakkutsu-inline-dictionary, .hk-popup {
+:root, :host, #hakku-inline-dictionary, .hk-popup {
   /* Base palette */
   --hk-bg-primary: #09090b;
   --hk-bg-secondary: #121214;

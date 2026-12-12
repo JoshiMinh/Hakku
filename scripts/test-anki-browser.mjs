@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 // Uses an isolated Chrome profile and a fixture whose Anki requests never leave the page.
-const profile = await mkdtemp(path.join(tmpdir(), "hakkutsu-anki-browser-"));
+const profile = await mkdtemp(path.join(tmpdir(), "hakku-anki-browser-"));
 const executable = process.env.CHROME_PATH || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const processHandle = spawn(executable, ["--headless=new", "--disable-gpu", "--no-first-run", "--disable-background-networking",
   "--no-default-browser-check", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { windowsHide: true, stdio: "ignore" });
@@ -90,7 +90,7 @@ try {
 } finally {
   socket?.close(); processHandle.kill();
   const resolvedProfile = path.resolve(profile);
-  if (path.dirname(resolvedProfile) !== path.resolve(tmpdir()) || !path.basename(resolvedProfile).startsWith("hakkutsu-anki-browser-")) {
+  if (path.dirname(resolvedProfile) !== path.resolve(tmpdir()) || !path.basename(resolvedProfile).startsWith("hakku-anki-browser-")) {
     throw new Error("Refusing to clean a browser profile outside the task's temporary directory");
   }
   await rm(resolvedProfile, { recursive: true, force: true, maxRetries: 25, retryDelay: 100 });

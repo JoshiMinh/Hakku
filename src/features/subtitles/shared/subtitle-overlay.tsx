@@ -12,6 +12,7 @@ import { cleanSubtitleText, readSubtitleFile, parsedToSubtitleFetchResult } from
 import { distributeFurigana, containsJapanese, hasKanji, sanitizeReading, mergeOkuriganaTokens } from "~/shared/japanese/japanese";
 import { predictJlpt } from "~/shared/japanese/jlpt-classifier";
 import { subscribeToVideoTime } from "~/features/subtitles/shared/video-runtime";
+import { migrateLegacyStorage } from "~/shared/storage/rename-migration";
 
 let cachedSegmenter: any = null;
 function getJapaneseSegmenter() {
@@ -158,8 +159,9 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
         }
 
         if (typeof chrome !== "undefined" && chrome.storage?.local) {
-          const res = await chrome.storage.local.get("hakkutsu_vocabulary");
-          const vocab = res["hakkutsu_vocabulary"] || [];
+          await migrateLegacyStorage();
+          const res = await chrome.storage.local.get(["hakku_vocabulary", "hakkutsu_vocabulary"]);
+          const vocab = res["hakku_vocabulary"] || res["hakkutsu_vocabulary"] || [];
           vocab.forEach((v: any) => {
             if (v.word) wordSet.add(v.word);
             if (v.dictionaryForm) wordSet.add(v.dictionaryForm);
@@ -171,10 +173,10 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
     };
 
     void loadSavedWords();
-    window.addEventListener("hakkutsu:srs-updated", loadSavedWords);
+    window.addEventListener("hakku:srs-updated", loadSavedWords);
 
     const handleStorageChange = (changes: any, areaName: string) => {
-      if (areaName === "local" && (changes["hakkutsu_vocabulary"] || changes["hakkutsu_srs"])) {
+      if (areaName === "local" && (changes["hakku_vocabulary"] || changes["hakku_srs"])) {
         void loadSavedWords();
       }
     };
@@ -183,10 +185,10 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
       chrome.storage.onChanged.addListener(handleStorageChange);
       return () => {
         chrome.storage.onChanged.removeListener(handleStorageChange);
-        window.removeEventListener("hakkutsu:srs-updated", loadSavedWords);
+        window.removeEventListener("hakku:srs-updated", loadSavedWords);
       };
     }
-    return () => window.removeEventListener("hakkutsu:srs-updated", loadSavedWords);
+    return () => window.removeEventListener("hakku:srs-updated", loadSavedWords);
   }, []);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -375,8 +377,8 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
         }
       }
     };
-    window.addEventListener("hakkutsu:analysis-closed", handleClosed);
-    return () => window.removeEventListener("hakkutsu:analysis-closed", handleClosed);
+    window.addEventListener("hakku:analysis-closed", handleClosed);
+    return () => window.removeEventListener("hakku:analysis-closed", handleClosed);
   }, [videoRef]);
 
   const handleTokenClick = (e: React.MouseEvent, token: TokenAnalysis, _index: number) => {
@@ -400,7 +402,7 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
     const y = rect.top;
 
     window.dispatchEvent(
-      new CustomEvent("hakkutsu:analyze", {
+      new CustomEvent("hakku:analyze", {
         detail: {
           text: token.surface,
           token,
@@ -442,7 +444,7 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
     const y = rect.top;
 
     window.dispatchEvent(
-      new CustomEvent("hakkutsu:analyze", {
+      new CustomEvent("hakku:analyze", {
         detail: {
           text: token.surface,
           token,
@@ -458,11 +460,11 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
 
   const handleTokenMouseLeave = (e: React.MouseEvent) => {
     const relatedTarget = e.relatedTarget as HTMLElement | null;
-    const shadowHost = document.getElementById("hakkutsu-inline-dictionary-host");
+    const shadowHost = document.getElementById("hakku-inline-dictionary-host");
     if (
       relatedTarget &&
       (relatedTarget.closest?.(".hk-popup") ||
-       relatedTarget.id === "hakkutsu-inline-dictionary-host" ||
+       relatedTarget.id === "hakku-inline-dictionary-host" ||
        relatedTarget === shadowHost ||
        shadowHost?.contains(relatedTarget))
     ) {
@@ -471,7 +473,7 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
 
     if (lookupDismissTimerRef.current) window.clearTimeout(lookupDismissTimerRef.current);
     lookupDismissTimerRef.current = window.setTimeout(() => {
-      window.dispatchEvent(new CustomEvent("hakkutsu:analysis-dismiss"));
+      window.dispatchEvent(new CustomEvent("hakku:analysis-dismiss"));
     }, 450);
   };
 

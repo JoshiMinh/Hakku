@@ -1,9 +1,9 @@
 {
-  "name": "hakkutsu",
-  "displayName": "Hakkutsu — Japanese Immersion",
+  "name": "hakku",
+  "displayName": "Hakku — Japanese Immersion",
   "version": "2.9",
   "description": "Local-first open-source Japanese immersion extension with offline dictionary, Japanese parsing, SRS, and dual subtitles.",
-  "author": "Hakkutsu Team",
+  "author": "Hakku Team",
   "private": true,
   "license": "MIT",
   "scripts": {

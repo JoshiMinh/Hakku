@@ -202,7 +202,7 @@ const tests: Array<[string, () => Promise<void> | void]> = [
     const [{ createRoot }, { createElement }, { ImmersionDensityBadge }] = await Promise.all([
       import("react-dom/client"), import("react"), import("../src/features/analytics/immersion-density-badge"),
     ]);
-    const host = document.createElement("hakkutsu-inline-dictionary-host");
+    const host = document.createElement("hakku-inline-dictionary-host");
     document.body.append(host); const shadow = host.attachShadow({mode:"open"}); const mount = document.createElement("div"); shadow.append(mount);
     const root = createRoot(mount); root.render(createElement(ImmersionDensityBadge));
     try {

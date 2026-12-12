@@ -50,7 +50,7 @@ export function useVocabularyExports({
     link.href = url;
     link.setAttribute(
       "download",
-      `hakkutsu-vocabulary-${new Date().toISOString().split("T")[0]}.csv`,
+      `hakku-vocabulary-${new Date().toISOString().split("T")[0]}.csv`,
     );
     document.body.appendChild(link);
     link.click();

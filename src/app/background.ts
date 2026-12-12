@@ -45,7 +45,7 @@ export function registerBackground() {
         type: "ERROR",
         payload: {
           error:
-            "Open Video Script from the Hakkutsu toolbar popup to use your browser's sidebar.",
+            "Open Video Script from the Hakku toolbar popup to use your browser's sidebar.",
         },
       });
       return false;

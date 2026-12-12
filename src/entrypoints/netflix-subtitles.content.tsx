@@ -10,7 +10,7 @@ export default defineContentScript({
   cssInjectionMode: "ui",
   async main(ctx) {
     const ui = await createShadowRootUi(ctx, {
-      name: "hakkutsu-netflix-subtitles-host",
+      name: "hakku-netflix-subtitles-host",
       position: "inline",
       anchor: ".watch-video, .VideoContainer",
       css: cssText + youtubeSubtitleCss + netflixSpecificCss,

@@ -1,5 +1,5 @@
 export const youtubeToolbarCss = `
-  /* ── Hide native YouTube captions when Hakkutsu is active ── */
+  /* ── Hide native YouTube captions when Hakku is active ── */
   #movie_player.hk-subs-active .ytp-caption-window-container,
   #movie_player.hk-subs-active .caption-window,
   #movie_player.hk-subs-active .captions-text,

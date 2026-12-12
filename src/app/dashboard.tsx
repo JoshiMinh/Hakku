@@ -102,7 +102,7 @@ export default function AppDashboard() {
   }, []);
 
   useEffect(() => {
-    document.title = `Hakkutsu — ${t(`nav_${activeTab}` as any) || "Learning Hub"}`;
+    document.title = `Hakku — ${t(`nav_${activeTab}` as any) || "Learning Hub"}`;
   }, [activeTab, settings?.targetLanguage]);
 
   const handleUpdateSettings = (patch: Partial<ExtensionSettings>) => {
@@ -119,7 +119,7 @@ export default function AppDashboard() {
   useEffect(() => {
     try {
       if (typeof chrome !== "undefined" && chrome.runtime?.connect) {
-        const port = chrome.runtime.connect({ name: "hakkutsu-app-tab" });
+        const port = chrome.runtime.connect({ name: "hakku-app-tab" });
         return () => {
           port.disconnect();
         };
@@ -145,9 +145,9 @@ export default function AppDashboard() {
       }}>
         <div style={{ marginBottom: "28px", padding: "0 10px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "4px" }}>
-            <img src={logoUrl} alt="Hakkutsu Logo" style={{ width: 28, height: 28, borderRadius: 6 }} />
+            <img src={logoUrl} alt="Hakku Logo" style={{ width: 28, height: 28, borderRadius: 6 }} />
             <h1 className="hk-brand-title" style={{ fontSize: "19px", fontWeight: 800, margin: 0, fontFamily: "var(--hk-font-brand)", color: "var(--hk-text-primary)", letterSpacing: "-0.015em" }}>
-              Hakkutsu
+              Hakku
             </h1>
           </div>
           <div style={{ fontSize: "11px", color: "var(--hk-text-muted)", paddingLeft: "38px" }}>
@@ -186,7 +186,7 @@ export default function AppDashboard() {
 
         <div style={{ marginTop: "auto", paddingTop: "16px", borderTop: "1px solid var(--hk-border)", padding: "12px 10px 0 10px" }}>
           <strong style={{ fontSize: "13px", fontWeight: 700, color: "var(--hk-text-primary)", display: "block" }}>
-            Hakkutsu v{appVersion}
+            Hakku v{appVersion}
           </strong>
           <p style={{ fontSize: "11px", color: "var(--hk-text-muted)", margin: "2px 0 0 0", lineHeight: 1.4 }}>
             Japanese Immersion Extension

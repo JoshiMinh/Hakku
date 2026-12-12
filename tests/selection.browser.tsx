@@ -9,7 +9,7 @@ const fixture = document.querySelector<HTMLElement>("#fixture")!;
 const player = document.createElement("div");
 player.id = "movie_player";
 document.body.append(player);
-const host = document.createElement("hakkutsu-inline-dictionary-host");
+const host = document.createElement("hakku-inline-dictionary-host");
 document.querySelector("#lookup")!.append(host);
 const shadow = host.attachShadow({ mode: "open" });
 const style = document.createElement("style"); style.textContent = customCss;
@@ -261,7 +261,7 @@ const tests: Array<[string, () => Promise<void>]> = [
   }],
   ["Starting a drag cancels queued hover lookups", async () => {
     const node = textElement("選択した文章を読みます。");
-    window.dispatchEvent(new CustomEvent("hakkutsu:analyze", { detail: {
+    window.dispatchEvent(new CustomEvent("hakku:analyze", { detail: {
       text: "保留", mode: "dictionary", transient: true, pauseVideo: false, x: 50, y: 150,
     } }));
     mouse(node, "mousedown", 10, 1); select(node);

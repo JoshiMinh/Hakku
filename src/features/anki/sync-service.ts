@@ -124,7 +124,7 @@ async function saveRow(plan: SyncPlan, row: SyncRow, locals: SrsCard[], pendingW
       await ankiClient.updateFields(remote.noteId, changed);
     }
   } else {
-    const tag = prior?.tag || `hakkutsu_sync_${crypto.randomUUID().replace(/-/g, "")}`;
+    const tag = prior?.tag || `hakku_sync_${crypto.randomUUID().replace(/-/g, "")}`;
     const found = await ankiClient.findNotes(`tag:${tag}`);
     if (found.length > 1) throw new Error("The pending export matches multiple notes. Resolve it in Anki before retrying.");
     let id = found[0];
@@ -133,7 +133,7 @@ async function saveRow(plan: SyncPlan, row: SyncRow, locals: SrsCard[], pendingW
       await ankiStorage.setState(journalKey, { fields, tag, status: "pending" } satisfies WriteJournal);
       try {
         id = await ankiClient.addNote({ deckName: plan.deck, modelName: plan.model, fields,
-          options: { allowDuplicate: false }, tags: [...new Set([...(row.local?.tags || []), "hakkutsu", tag])] });
+          options: { allowDuplicate: false }, tags: [...new Set([...(row.local?.tags || []), "hakku", tag])] });
       } catch (error) {
         if (error instanceof AnkiConnectError && error.definiteFailure) await ankiStorage.setState(journalKey, { fields, tag, status: "failed" } satisfies WriteJournal);
         throw error;

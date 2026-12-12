@@ -159,7 +159,7 @@ export async function fetchIrasutoyaImagesDirect(
         return items;
       }
     } catch (e) {
-      console.warn("[Hakkutsu] Irasutoya fetch error for:", q, e);
+      console.warn("[Hakku] Irasutoya fetch error for:", q, e);
     }
     return [];
   };

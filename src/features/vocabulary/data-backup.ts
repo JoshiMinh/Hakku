@@ -2,12 +2,14 @@ import type { SrsCard } from "~/features/srs/local-srs";
 import { localSrs, validateSrsCards } from "~/features/srs/local-srs";
 import { ankiStorage, validateAnkiBackup } from "~/features/anki/sync-storage";
 import type { AnkiBackup, RemoteNote } from "~/features/anki/sync-types";
+import { migrateLegacyStorage } from "~/shared/storage/rename-migration";
 
-const BACKUP_KIND = "hakkutsu-vocabulary-backup";
+const BACKUP_KIND = "hakku-vocabulary-backup";
+const LEGACY_BACKUP_KIND = "hakkutsu-vocabulary-backup";
 const BACKUP_VERSION = 2;
-const LEGACY_VOCABULARY_KEY = "hakkutsu_vocabulary";
+const LEGACY_VOCABULARY_KEY = "hakku_vocabulary";
 
-export interface HakkutsuBackup {
+export interface HakkuBackup {
   kind: typeof BACKUP_KIND;
   formatVersion: 1 | 2;
   extensionVersion: string;
@@ -31,12 +33,14 @@ function extensionVersion(): string {
   }
 }
 
-export async function createVocabularyBackup(): Promise<HakkutsuBackup> {
+export async function createVocabularyBackup(): Promise<HakkuBackup> {
+  await migrateLegacyStorage();
   const [cards, stored, anki] = await Promise.all([
     localSrs.getAllSrsCards(),
-    chrome.storage.local.get(LEGACY_VOCABULARY_KEY),
+    chrome.storage.local.get([LEGACY_VOCABULARY_KEY, "hakkutsu_vocabulary"]),
     ankiStorage.backup(),
   ]);
+  const legacyVocabulary = stored[LEGACY_VOCABULARY_KEY] ?? stored["hakkutsu_vocabulary"];
   return {
     kind: BACKUP_KIND,
     formatVersion: BACKUP_VERSION,
@@ -44,13 +48,13 @@ export async function createVocabularyBackup(): Promise<HakkutsuBackup> {
     exportedAt: new Date().toISOString(),
     cards,
     anki,
-    legacyVocabulary: Array.isArray(stored[LEGACY_VOCABULARY_KEY])
-      ? stored[LEGACY_VOCABULARY_KEY]
+    legacyVocabulary: Array.isArray(legacyVocabulary)
+      ? legacyVocabulary
       : [],
   };
 }
 
-export function downloadVocabularyBackup(backup: HakkutsuBackup, filename?: string): void {
+export function downloadVocabularyBackup(backup: HakkuBackup, filename?: string): void {
   const date = backup.exportedAt.slice(0, 10);
   const blob = new Blob([JSON.stringify(backup, null, 2)], {
     type: "application/json;charset=utf-8",
@@ -58,7 +62,7 @@ export function downloadVocabularyBackup(backup: HakkutsuBackup, filename?: stri
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = filename || `hakkutsu-backup-${date}.json`;
+  link.download = filename || `hakku-backup-${date}.json`;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -70,14 +74,14 @@ export async function downloadRecoverySnapshot(): Promise<void> {
   if (!recovery) throw new Error("No recovery snapshot exists yet. A snapshot is created before applying sync.");
   downloadVocabularyBackup({ kind: BACKUP_KIND, formatVersion: BACKUP_VERSION, extensionVersion: extensionVersion(),
     exportedAt: new Date(recovery.savedAt).toISOString(), cards: recovery.cards, legacyVocabulary: [],
-    anki: recovery.anki, ankiBeforeSync: recovery.remoteNotes }, "hakkutsu-before-anki-sync.json");
+    anki: recovery.anki, ankiBeforeSync: recovery.remoteNotes }, "hakku-before-anki-sync.json");
 }
 
-function isBackup(value: unknown): value is HakkutsuBackup {
+function isBackup(value: unknown): value is HakkuBackup {
   if (!value || typeof value !== "object") return false;
-  const backup = value as Partial<HakkutsuBackup>;
+  const backup = value as Partial<HakkuBackup>;
   return (
-    backup.kind === BACKUP_KIND &&
+    (backup.kind === BACKUP_KIND || backup.kind === LEGACY_BACKUP_KIND) &&
     (backup.formatVersion === 1 || backup.formatVersion === BACKUP_VERSION) &&
     Array.isArray(backup.cards) &&
     Array.isArray(backup.legacyVocabulary)
@@ -85,6 +89,7 @@ function isBackup(value: unknown): value is HakkutsuBackup {
 }
 
 export async function restoreVocabularyBackup(file: File): Promise<RestoreResult> {
+  await migrateLegacyStorage();
   let parsed: unknown;
   try {
     parsed = JSON.parse((await file.text()).replace(/^\uFEFF/, ""));
@@ -92,7 +97,7 @@ export async function restoreVocabularyBackup(file: File): Promise<RestoreResult
     throw new Error("This file is not valid JSON.");
   }
   if (!isBackup(parsed)) {
-    throw new Error("This is not a supported Hakkutsu backup file.");
+    throw new Error("This is not a supported Hakku backup file.");
   }
 
   validateSrsCards(parsed.cards);
@@ -116,9 +121,10 @@ export async function restoreVocabularyBackup(file: File): Promise<RestoreResult
   }
   // Read both stores before making any changes; a denied storage read must not
   // leave half of a backup restored.
-  const current = await chrome.storage.local.get(LEGACY_VOCABULARY_KEY);
-  const existing = Array.isArray(current[LEGACY_VOCABULARY_KEY])
-    ? current[LEGACY_VOCABULARY_KEY]
+  const current = await chrome.storage.local.get([LEGACY_VOCABULARY_KEY, "hakkutsu_vocabulary"]);
+  const existingVocabulary = current[LEGACY_VOCABULARY_KEY] ?? current["hakkutsu_vocabulary"];
+  const existing = Array.isArray(existingVocabulary)
+    ? existingVocabulary
     : [];
   const merged = new Map<string, Record<string, unknown>>();
   const usedIds = new Set<string>();

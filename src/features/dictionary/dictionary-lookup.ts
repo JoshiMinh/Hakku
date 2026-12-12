@@ -206,7 +206,7 @@ export async function lookupWordEnglish(word: string): Promise<LookupResult> {
       }
     }
   } catch (e) {
-    console.warn("[Hakkutsu] Jisho lookup error for:", word, e);
+    console.warn("[Hakku] Jisho lookup error for:", word, e);
   }
 
   // Fallback to Google Translate
@@ -289,7 +289,7 @@ export async function lookupWordVietnamese(word: string): Promise<LookupResult> 
       }
     }
   } catch (e) {
-    console.warn("[Hakkutsu] Mazii lookup error for:", word, e);
+    console.warn("[Hakku] Mazii lookup error for:", word, e);
   }
 
   // Fallback to Google Translate + Han-Viet
@@ -359,7 +359,7 @@ export async function lookupWordChinese(word: string): Promise<LookupResult> {
       }
     }
   } catch (e) {
-    console.warn("[Hakkutsu] Mazii ZH lookup error for:", word, e);
+    console.warn("[Hakku] Mazii ZH lookup error for:", word, e);
   }
 
   // Fallback: Jisho English -> Chinese translate
@@ -438,7 +438,7 @@ export async function lookupWordKorean(word: string): Promise<LookupResult> {
       }
     }
   } catch (e) {
-    console.warn("[Hakkutsu] Mazii KO lookup error for:", word, e);
+    console.warn("[Hakku] Mazii KO lookup error for:", word, e);
   }
 
   // Fallback: Jisho English -> Korean translate
@@ -553,7 +553,7 @@ export async function fetchExampleSentences(
       }
     }
   } catch (e) {
-    console.warn("[Hakkutsu] Mazii example fetch error:", word, e);
+    console.warn("[Hakku] Mazii example fetch error:", word, e);
   }
 
   // 2. Fallback to Tatoeba API if Mazii returned no results
@@ -603,7 +603,7 @@ export async function fetchExampleSentences(
         }
       }
     } catch (e) {
-      console.warn("[Hakkutsu] Tatoeba example fetch error:", word, e);
+      console.warn("[Hakku] Tatoeba example fetch error:", word, e);
     }
   }
 
@@ -757,7 +757,7 @@ export async function fetchWordVariants(
       }
     }
   } catch (e) {
-    console.warn("[Hakkutsu] Jisho variant fetch error:", word, e);
+    console.warn("[Hakku] Jisho variant fetch error:", word, e);
   }
 
   // 2. Fallback to Mazii for non-English variants if Jisho returns < limit
@@ -807,7 +807,7 @@ export async function fetchWordVariants(
         }
       }
     } catch (e) {
-      console.warn("[Hakkutsu] Mazii variant fetch error:", word, e);
+      console.warn("[Hakku] Mazii variant fetch error:", word, e);
     }
   }
 

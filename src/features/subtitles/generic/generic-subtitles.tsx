@@ -30,7 +30,7 @@ import { observePrimaryVideo, subscribeToVideoTime, trackVideoImmersion } from "
 
 const STORAGE_KEY_PREFIX = "hk_generic_enabled_";
 const FAB_POS_KEY = "hk_fab_pos";
-const GENERIC_STYLE_ID = "hakkutsu-generic-global-style";
+const GENERIC_STYLE_ID = "hakku-generic-global-style";
 
 function injectGenericGlobalStyle(hideNative: boolean): void {
   let styleEl = document.getElementById(GENERIC_STYLE_ID) as HTMLStyleElement | null;
@@ -43,7 +43,7 @@ function injectGenericGlobalStyle(hideNative: boolean): void {
 
   styleEl.textContent = hideNative
     ? `
-      /* Cleanly hide raw player subtitles when Hakkutsu is active */
+      /* Cleanly hide raw player subtitles when Hakku is active */
       .jw-text-track-display,
       .vjs-text-track-display,
       .shaka-text-container,
@@ -54,14 +54,14 @@ function injectGenericGlobalStyle(hideNative: boolean): void {
       .vilos-captions,
       .captions-display,
       [class*="captions-display" i],
-      .subtitle-container:not(#hakkutsu-generic-subtitles-host *):not(hakkutsu-generic-subtitles-host *):not(.hk-sub__container *),
+      .subtitle-container:not(#hakku-generic-subtitles-host *):not(hakku-generic-subtitles-host *):not(.hk-sub__container *),
       .video-js .vjs-text-track-display,
-      [class*="subtitle-text" i]:not(#hakkutsu-generic-subtitles-host *):not(hakkutsu-generic-subtitles-host *):not(.hk-sub__container *),
-      [class*="caption-text" i]:not(#hakkutsu-generic-subtitles-host *):not(hakkutsu-generic-subtitles-host *):not(.hk-sub__container *),
-      [class*="timedtext" i]:not(#hakkutsu-generic-subtitles-host *):not(hakkutsu-generic-subtitles-host *):not(.hk-sub__container *),
-      [class*="player-subtitle" i]:not(#hakkutsu-generic-subtitles-host *):not(hakkutsu-generic-subtitles-host *):not(.hk-sub__container *),
-      [class*="subtitle-layer" i]:not(#hakkutsu-generic-subtitles-host *):not(hakkutsu-generic-subtitles-host *):not(.hk-sub__container *),
-      [class*="subtitles-overlay" i]:not(#hakkutsu-generic-subtitles-host *):not(hakkutsu-generic-subtitles-host *):not(.hk-sub__container *),
+      [class*="subtitle-text" i]:not(#hakku-generic-subtitles-host *):not(hakku-generic-subtitles-host *):not(.hk-sub__container *),
+      [class*="caption-text" i]:not(#hakku-generic-subtitles-host *):not(hakku-generic-subtitles-host *):not(.hk-sub__container *),
+      [class*="timedtext" i]:not(#hakku-generic-subtitles-host *):not(hakku-generic-subtitles-host *):not(.hk-sub__container *),
+      [class*="player-subtitle" i]:not(#hakku-generic-subtitles-host *):not(hakku-generic-subtitles-host *):not(.hk-sub__container *),
+      [class*="subtitle-layer" i]:not(#hakku-generic-subtitles-host *):not(hakku-generic-subtitles-host *):not(.hk-sub__container *),
+      [class*="subtitles-overlay" i]:not(#hakku-generic-subtitles-host *):not(hakku-generic-subtitles-host *):not(.hk-sub__container *),
       video::cue {
         opacity: 0 !important;
         color: transparent !important;
@@ -285,7 +285,7 @@ function DraggableFab({
     >
       <button
         onPointerDown={handlePointerDown}
-        title={isEnabled ? "Hakkutsu active — click to toggle" : "Click to enable Hakkutsu subtitles"}
+        title={isEnabled ? "Hakku active — click to toggle" : "Click to enable Hakku subtitles"}
         style={{
           width: "44px",
           height: "44px",
@@ -530,8 +530,8 @@ export default function GenericSubtitlesOverlay() {
       for (let i = 0; i < els.length; i++) {
         const el = els[i];
         if (
-          el.closest("#hakkutsu-generic-subtitles-host") ||
-          el.closest("hakkutsu-generic-subtitles-host") ||
+          el.closest("#hakku-generic-subtitles-host") ||
+          el.closest("hakku-generic-subtitles-host") ||
           el.closest(".hk-sub__container") ||
           el.closest("button") ||
           el.closest("[role='menu']") ||
@@ -605,8 +605,8 @@ export default function GenericSubtitlesOverlay() {
   useEffect(() => {
     const placeHost = () => {
       const host =
-        document.querySelector("hakkutsu-generic-subtitles-host") ||
-        document.getElementById("hakkutsu-generic-subtitles-host");
+        document.querySelector("hakku-generic-subtitles-host") ||
+        document.getElementById("hakku-generic-subtitles-host");
       if (!host || !videoEl) return;
       const fsEl = document.fullscreenElement as HTMLElement | null;
       const parent = fsEl && (fsEl.contains(videoEl) || fsEl === videoEl) ? fsEl : videoEl.parentElement;

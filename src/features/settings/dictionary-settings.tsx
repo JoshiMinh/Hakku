@@ -39,7 +39,7 @@ export function DictionarySettings({ language }: { language: string }) {
       <div className="hk-settings-row hk-dictionary-settings__row">
         <div className="hk-settings-row__info">
           <label className="hk-settings-row__label" htmlFor="dictionary-import">{vi ? "Dữ liệu từ điển" : "Dictionary data"}</label>
-          <p className="hk-settings-row__desc">{vi ? "JMdict JSON · định dạng Hakkutsu. Các mục từ khác được giữ lại." : "JMdict JSON · Hakkutsu format. Other entries are kept."}</p>
+          <p className="hk-settings-row__desc">{vi ? "JMdict JSON · định dạng Hakku. Các mục từ khác được giữ lại." : "JMdict JSON · Hakku format. Other entries are kept."}</p>
         </div>
         <button type="button" className="hk-btn hk-btn--secondary hk-dictionary-settings__import" disabled={busy} onClick={() => fileInput.current?.click()} aria-describedby="dictionary-import-help dictionary-import-feedback">
           {busy ? <Loader2 size={16} className="hk-spin" aria-hidden="true" /> : <Upload size={16} aria-hidden="true" />}

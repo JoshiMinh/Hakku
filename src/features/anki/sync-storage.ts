@@ -1,5 +1,6 @@
 import { openDB, type DBSchema } from "idb";
 import type { AnkiBackup, CachedAnkiCard, MediaRecord, StateRecord } from "./sync-types";
+import { migrateLegacyDatabase } from "~/shared/storage/rename-migration";
 
 interface AnkiDB extends DBSchema {
   cards: { key: string; value: CachedAnkiCard };
@@ -9,9 +10,9 @@ interface AnkiDB extends DBSchema {
 
 let connection: ReturnType<typeof openDB<AnkiDB>> | undefined;
 function db() {
-  return connection ??= openDB<AnkiDB>("hakkutsu-anki", 1, {
+  return connection ??= migrateLegacyDatabase("hakkutsu-anki", "hakku-anki").then(() => openDB<AnkiDB>("hakku-anki", 1, {
     upgrade(database) { database.createObjectStore("cards"); database.createObjectStore("media"); database.createObjectStore("state"); },
-  }).catch(error => { connection = undefined; throw error; });
+  })).catch(error => { connection = undefined; throw error; });
 }
 
 export const ankiStorage = {
@@ -62,8 +63,8 @@ export function validateAnkiBackup(value: unknown): asserts value is AnkiBackup 
 /** Cross-tab lock; failure to acquire never silently falls back to concurrent writes. */
 export async function withAnkiLock<T>(work: () => Promise<T>): Promise<T> {
   if (!globalThis.navigator?.locks) throw new Error("This browser cannot safely coordinate Anki writes.");
-  return navigator.locks.request("hakkutsu-anki-write", { ifAvailable: true }, async lock => {
-    if (!lock) throw new Error("Anki is busy in another Hakkutsu tab. Retry after it finishes.");
+  return navigator.locks.request("hakku-anki-write", { ifAvailable: true }, async lock => {
+    if (!lock) throw new Error("Anki is busy in another Hakku tab. Retry after it finishes.");
     return work();
   });
 }

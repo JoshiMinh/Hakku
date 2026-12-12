@@ -173,7 +173,7 @@ const InlineDictionary = ({ nativePanel = false, sourceUrl, sourceTitle }: { nat
     setOcrCroppedImage(null);
     setOcrRegionId(null);
     setTransientMode(false);
-    window.dispatchEvent(new CustomEvent("hakkutsu:analysis-closed"));
+    window.dispatchEvent(new CustomEvent("hakku:analysis-closed"));
     if (returnFocusRef.current?.isConnected) returnFocusRef.current.focus({ preventScroll: true });
     returnFocusRef.current = null;
   };
@@ -203,7 +203,7 @@ const InlineDictionary = ({ nativePanel = false, sourceUrl, sourceTitle }: { nat
   // Keep the lookup above page content and inside the fullscreen element when active.
   useEffect(() => {
     const syncHostPlacement = (event?: Event) => {
-      const host = document.getElementById("hakkutsu-inline-dictionary-host") || document.querySelector<HTMLElement>("hakkutsu-inline-dictionary-host");
+      const host = document.getElementById("hakku-inline-dictionary-host") || document.querySelector<HTMLElement>("hakku-inline-dictionary-host");
       if (!host) return;
 
       const fromTranscript = (event as CustomEvent)?.detail?.fromTranscript || remoteLookupRef.current;
@@ -215,12 +215,12 @@ const InlineDictionary = ({ nativePanel = false, sourceUrl, sourceTitle }: { nat
     };
 
     document.addEventListener("fullscreenchange", syncHostPlacement);
-    window.addEventListener("hakkutsu:analyze", syncHostPlacement);
+    window.addEventListener("hakku:analyze", syncHostPlacement);
     syncHostPlacement();
 
     return () => {
       document.removeEventListener("fullscreenchange", syncHostPlacement);
-      window.removeEventListener("hakkutsu:analyze", syncHostPlacement);
+      window.removeEventListener("hakku:analyze", syncHostPlacement);
     };
   }, []);
 
@@ -241,9 +241,9 @@ const InlineDictionary = ({ nativePanel = false, sourceUrl, sourceTitle }: { nat
       }
       return path.some(
         (el: any) =>
-          el?.id === "hakkutsu-inline-dictionary" ||
-          el?.id === "hakkutsu-inline-dictionary-host" ||
-          el?.dataset?.hakkutsuMangaOcr === "true" ||
+          el?.id === "hakku-inline-dictionary" ||
+          el?.id === "hakku-inline-dictionary-host" ||
+          el?.dataset?.hakkuMangaOcr === "true" ||
           el?.classList?.contains?.("hk-popup") ||
           el?.classList?.contains?.("hk-sub-token")
       );
@@ -395,7 +395,7 @@ const InlineDictionary = ({ nativePanel = false, sourceUrl, sourceTitle }: { nat
         setOcrCroppedImage(null);
         setOcrRegionId(null);
         analyzeText(selectedText, !isDoubleClick, true);
-        window.dispatchEvent(new CustomEvent("hakkutsu:analysis-opened"));
+        window.dispatchEvent(new CustomEvent("hakku:analysis-opened"));
       };
 
       selectionTimerRef.current = setTimeout(processSelection, 120);
@@ -481,7 +481,7 @@ const InlineDictionary = ({ nativePanel = false, sourceUrl, sourceTitle }: { nat
             isOcr ? "ocr" : undefined,
             detail.token
           );
-          window.dispatchEvent(new CustomEvent("hakkutsu:analysis-opened"));
+          window.dispatchEvent(new CustomEvent("hakku:analysis-opened"));
         };
         if (detail.transient) hoverTimerRef.current = setTimeout(open, 180);
         else open();
@@ -533,13 +533,13 @@ const InlineDictionary = ({ nativePanel = false, sourceUrl, sourceTitle }: { nat
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("keyup", onKeyUp, true);
     window.addEventListener("scroll", onScroll, true);
-    window.addEventListener("hakkutsu:analyze", onCustomAnalyze);
-    window.addEventListener("hakkutsu:analysis-dismiss", onDismissAnalysis);
-    window.addEventListener("hakkutsu:token-hover", onTokenHover);
+    window.addEventListener("hakku:analyze", onCustomAnalyze);
+    window.addEventListener("hakku:analysis-dismiss", onDismissAnalysis);
+    window.addEventListener("hakku:token-hover", onTokenHover);
 
     return () => {
       ++analysisRequestRef.current;
-      window.dispatchEvent(new CustomEvent("hakkutsu:analysis-closed"));
+      window.dispatchEvent(new CustomEvent("hakku:analysis-closed"));
       if (selectionTimerRef.current) clearTimeout(selectionTimerRef.current);
       if (hoverTimerRef.current !== null) clearTimeout(hoverTimerRef.current);
       if (dismissTimerRef.current !== null) clearTimeout(dismissTimerRef.current);
@@ -550,9 +550,9 @@ const InlineDictionary = ({ nativePanel = false, sourceUrl, sourceTitle }: { nat
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("keyup", onKeyUp, true);
       window.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("hakkutsu:analyze", onCustomAnalyze);
-      window.removeEventListener("hakkutsu:analysis-dismiss", onDismissAnalysis);
-      window.removeEventListener("hakkutsu:token-hover", onTokenHover);
+      window.removeEventListener("hakku:analyze", onCustomAnalyze);
+      window.removeEventListener("hakku:analysis-dismiss", onDismissAnalysis);
+      window.removeEventListener("hakku:token-hover", onTokenHover);
     };
   }, []);
 
@@ -561,7 +561,7 @@ const InlineDictionary = ({ nativePanel = false, sourceUrl, sourceTitle }: { nat
       if (message.type === "LOOKUP_TRANSCRIPT") {
         const text = message.payload?.text;
         if (typeof text !== "string" || !text.trim() || text.length > 1000) return;
-        window.dispatchEvent(new CustomEvent("hakkutsu:analyze", { detail: {
+        window.dispatchEvent(new CustomEvent("hakku:analyze", { detail: {
           text, mode: "dictionary", transient: Boolean(message.payload.transient), fromTranscript: true,
           token: message.payload.token,
           pauseVideo: false, x: window.innerWidth - Math.min(420, window.innerWidth - 32) / 2 - 16,
@@ -585,14 +585,14 @@ const InlineDictionary = ({ nativePanel = false, sourceUrl, sourceTitle }: { nat
       if (remoteLookupRef.current) void chrome.runtime.sendMessage({ type: "TRANSCRIPT_LOOKUP_STATE", payload: { open: true, libraryUpdated: true } }).catch(() => {});
     };
     chrome.runtime.onMessage.addListener(listener);
-    window.addEventListener("hakkutsu:analysis-opened", opened);
-    window.addEventListener("hakkutsu:analysis-closed", closed);
-    window.addEventListener("hakkutsu:srs-updated", libraryUpdated);
+    window.addEventListener("hakku:analysis-opened", opened);
+    window.addEventListener("hakku:analysis-closed", closed);
+    window.addEventListener("hakku:srs-updated", libraryUpdated);
     return () => {
       chrome.runtime.onMessage.removeListener(listener);
-      window.removeEventListener("hakkutsu:analysis-opened", opened);
-      window.removeEventListener("hakkutsu:analysis-closed", closed);
-      window.removeEventListener("hakkutsu:srs-updated", libraryUpdated);
+      window.removeEventListener("hakku:analysis-opened", opened);
+      window.removeEventListener("hakku:analysis-closed", closed);
+      window.removeEventListener("hakku:srs-updated", libraryUpdated);
     };
   }, []);
 
@@ -706,7 +706,7 @@ const InlineDictionary = ({ nativePanel = false, sourceUrl, sourceTitle }: { nat
         }
         setSrsAdded(false);
         setSrsError(null);
-        window.dispatchEvent(new Event("hakkutsu:srs-updated"));
+        window.dispatchEvent(new Event("hakku:srs-updated"));
       } catch (e: any) {
         setSrsError(translationRef.current("dict_error_remove"));
         console.error("Remove card failed", e);
@@ -738,7 +738,7 @@ const InlineDictionary = ({ nativePanel = false, sourceUrl, sourceTitle }: { nat
         if (response?.type !== "SRS_RESULT") throw new Error(response?.payload?.error || "Could not save card");
         setSrsAdded(true);
         setSrsError(null);
-        window.dispatchEvent(new Event("hakkutsu:srs-updated"));
+        window.dispatchEvent(new Event("hakku:srs-updated"));
       } catch (e: any) {
         setSrsError(translationRef.current("dict_error_save"));
         console.error("SRS Add failed", e);
@@ -807,7 +807,7 @@ const InlineDictionary = ({ nativePanel = false, sourceUrl, sourceTitle }: { nat
   const reanalyzeOcrText = () => {
     const text = inputText.trim();
     if (!text || loading) return;
-    window.dispatchEvent(new CustomEvent("hakkutsu:ocr-region-updated", { detail: { id: ocrRegionId, text } }));
+    window.dispatchEvent(new CustomEvent("hakku:ocr-region-updated", { detail: { id: ocrRegionId, text } }));
     setPhraseMode(true);
     void analyzeText(text, true, true, null, false, "ocr");
   };
@@ -901,7 +901,7 @@ const InlineDictionary = ({ nativePanel = false, sourceUrl, sourceTitle }: { nat
               dismissTimerRef.current = setTimeout(() => {
                 if (!isMouseOverPopupRef.current) {
                   window.dispatchEvent(
-                    new CustomEvent("hakkutsu:analysis-dismiss", { detail: { force: true } })
+                    new CustomEvent("hakku:analysis-dismiss", { detail: { force: true } })
                   );
                 }
               }, 250);
@@ -928,7 +928,7 @@ const InlineDictionary = ({ nativePanel = false, sourceUrl, sourceTitle }: { nat
             onPointerCancel={() => { dragRef.current = null; }}
           >
             <div className="hk-header__logo">
-              <img src={logoUrl} alt="Hakkutsu" style={{ width: 18, height: 18, borderRadius: "4px" }} />
+              <img src={logoUrl} alt="Hakku" style={{ width: 18, height: 18, borderRadius: "4px" }} />
               <h2 className="hk-header__title hk-brand-title">
                 {t("dict_header_lookup")}
               </h2>

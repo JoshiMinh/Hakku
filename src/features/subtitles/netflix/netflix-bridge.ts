@@ -5,10 +5,10 @@
  * 1. Inspects window.netflix.appContext.state.playerApp.getAPI().videoPlayer.
  * 2. Traverses cadmiumPlayerRepository state for signed IMSC 1.1 TTML subtitle URLs.
  * 3. Supports lazy track loading by temporarily setting timed text track and reverting.
- * 4. Communicates with Hakkutsu content script via CustomEvents.
+ * 4. Communicates with Hakku content script via CustomEvents.
  */
 
-export interface HakkutsuNetflixTrack {
+export interface HakkuNetflixTrack {
   id: string;
   trackId: string;
   label: string;
@@ -18,16 +18,16 @@ export interface HakkutsuNetflixTrack {
   isClosedCaptions: boolean;
 }
 
-export interface HakkutsuNetflixSyncedData {
+export interface HakkuNetflixSyncedData {
   videoId: string;
   title: string;
-  tracks: HakkutsuNetflixTrack[];
+  tracks: HakkuNetflixTrack[];
   error?: string;
 }
 
 export function runNetflixBridgeMain(): void {
-  if ((window as any).__HAKKUTSU_NETFLIX_BRIDGE_INITIALIZED__) return;
-  (window as any).__HAKKUTSU_NETFLIX_BRIDGE_INITIALIZED__ = true;
+  if ((window as any).__HAKKU_NETFLIX_BRIDGE_INITIALIZED__) return;
+  (window as any).__HAKKU_NETFLIX_BRIDGE_INITIALIZED__ = true;
   let lastPublishedSignature = "";
   let lazyLoadQueue: Promise<void> = Promise.resolve();
   const pendingTrackIds = new Set<string>();
@@ -201,7 +201,7 @@ export function runNetflixBridgeMain(): void {
     lastPublishedSignature = signature;
 
     document.dispatchEvent(
-      new CustomEvent("hakkutsu:netflix-synced-tracks", {
+      new CustomEvent("hakku:netflix-synced-tracks", {
         detail: {
           videoId,
           title,
@@ -246,7 +246,7 @@ export function runNetflixBridgeMain(): void {
         const loaded = findCadmiumTimedTextUrls().has(targetTrackIdStr);
         await publishNetflixTracks(true, loaded ? undefined : "Failed to load Netflix subtitle track");
       } catch (err) {
-        console.warn("[Hakkutsu Bridge] Set Netflix track error:", err);
+        console.warn("[Hakku Bridge] Set Netflix track error:", err);
       } finally {
         // Preserve a native track chosen by the user while lazy loading was in progress.
         if (previousTrack && previousTrack !== targetTrack && getActivePlayer() === np &&
@@ -257,11 +257,11 @@ export function runNetflixBridgeMain(): void {
     }
   }
 
-  document.addEventListener("hakkutsu:request-netflix-tracks", () => {
+  document.addEventListener("hakku:request-netflix-tracks", () => {
     void publishNetflixTracks(true);
   });
 
-  document.addEventListener("hakkutsu:netflix-lazy-load-track", (e: Event) => {
+  document.addEventListener("hakku:netflix-lazy-load-track", (e: Event) => {
     const trackId = (e as CustomEvent).detail?.trackId;
     if (typeof trackId === "string" && !pendingTrackIds.has(trackId)) {
       const watchPath = window.location.pathname;
@@ -270,12 +270,12 @@ export function runNetflixBridgeMain(): void {
         .then(() => {
           if (window.location.pathname === watchPath) return fetchTrackUrlForLanguage(trackId);
         })
-        .catch((err) => console.warn("[Hakkutsu Bridge] Lazy track load error:", err))
+        .catch((err) => console.warn("[Hakku Bridge] Lazy track load error:", err))
         .finally(() => pendingTrackIds.delete(trackId));
     }
   });
 
-  document.addEventListener("hakkutsu:netflix-seek", (e: Event) => {
+  document.addEventListener("hakku:netflix-seek", (e: Event) => {
     const timeMs = (e as CustomEvent).detail?.timeMs;
     if (typeof timeMs === "number") {
       try {
@@ -284,7 +284,7 @@ export function runNetflixBridgeMain(): void {
           np.seek(timeMs);
         }
       } catch (err) {
-        console.warn("[Hakkutsu Bridge] Netflix seek error:", err);
+        console.warn("[Hakku Bridge] Netflix seek error:", err);
       }
     }
   });
@@ -304,7 +304,7 @@ export function initNetflixPageBridge(): void {
 
   const extensionRuntime = (globalThis as any).browser?.runtime || (globalThis as any).chrome?.runtime;
   if (extensionRuntime?.id) {
-    const scriptId = "hakkutsu-netflix-main-bridge";
+    const scriptId = "hakku-netflix-main-bridge";
     if (!document.getElementById(scriptId)) {
       const script = document.createElement("script");
       script.id = scriptId;

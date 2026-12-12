@@ -1,6 +1,6 @@
 import { ankiEN } from "./anki-locales";
 /**
- * English UI Locale Strings for Hakkutsu
+ * English UI Locale Strings for Hakku
  */
 export const en = {
   ...ankiEN,
@@ -12,7 +12,7 @@ export const en = {
   app_subtitle: "Learning & Settings",
   
   // Popup & Quick Translate (Short, single-line tabs)
-  popup_title: "Hakkutsu",
+  popup_title: "Hakku",
   popup_subtitle: "Japanese Immersion",
   popup_tab_translate: "Translate",
   popup_tab_review: "Reviews",
@@ -32,7 +32,7 @@ export const en = {
   popup_ready: "Ready to translate.",
   
   // Quick Lookup / Inline Dictionary
-  dict_header_lookup: "Hakkutsu Lookup",
+  dict_header_lookup: "Hakku Lookup",
   dict_header_ai: "Syntax Analysis",
   dict_header_dict: "Dictionary",
   dict_badge_ai: "JMDict",

@@ -33,7 +33,7 @@ export async function loadMedia(profile: string, filename: string): Promise<stri
 
 export async function uploadLocalMedia(file: File, expectedProfile?: string): Promise<string> {
   const extension = file.name.split(".").pop()?.toLowerCase();
-  const filename = `hakkutsu_${crypto.randomUUID()}.${extension}`;
+  const filename = `hakku_${crypto.randomUUID()}.${extension}`;
   const mime = mimeFor(filename);
   const profile = await ankiClient.getProfile();
   if (expectedProfile && expectedProfile !== profile) throw new Error("Anki profile changed. Reopen this entry in the correct profile.");

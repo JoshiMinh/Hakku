@@ -1,5 +1,5 @@
 /* ── Grammar ───────────────────────────────────────────────────────── */
-.hakkutsu-grammar-list {
+.hakku-grammar-list {
   margin-top: 16px;
   background: var(--hk-bg-secondary);
   border-radius: 8px;
@@ -7,14 +7,14 @@
   border: 1px solid var(--hk-bg-tertiary);
 }
 
-.hakkutsu-grammar-title {
+.hakku-grammar-title {
   margin: 0 0 12px 0;
   font-size: 14px;
   color: var(--hk-text-primary);
   font-weight: 600;
 }
 
-.hakkutsu-grammar-empty {
+.hakku-grammar-empty {
   margin-top: 16px;
   padding: 16px;
   text-align: center;
@@ -24,7 +24,7 @@
   border-radius: 8px;
 }
 
-.hakkutsu-grammar-items {
+.hakku-grammar-items {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -37,28 +37,28 @@
   border-left: 3px solid var(--hk-accent-primary);
 }
 
-.hakkutsu-grammar-header {
+.hakku-grammar-header {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 4px;
 }
 
-.hakkutsu-grammar-pattern {
+.hakku-grammar-pattern {
   font-family: var(--hk-font-jp);
   font-size: 15px;
   font-weight: bold;
   color: var(--hk-text-primary);
 }
 
-.hakkutsu-grammar-meaning {
+.hakku-grammar-meaning {
   font-size: 13px;
   color: var(--hk-accent-sakura);
   margin-bottom: 6px;
   font-weight: 500;
 }
 
-.hakkutsu-grammar-explanation {
+.hakku-grammar-explanation {
   font-size: 13px;
   color: var(--hk-text-secondary);
   line-height: 1.4;

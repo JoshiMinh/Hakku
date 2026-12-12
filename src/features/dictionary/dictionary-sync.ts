@@ -39,14 +39,14 @@ export async function syncDictionary(sourceUrl?: string): Promise<number> {
     // Check if we already have entries
     const count = await db.count(STORE_NAME)
     if (count > 0) {
-      console.log(`[Hakkutsu] Dictionary already synced (${count} entries).`)
+      console.log(`[Hakku] Dictionary already synced (${count} entries).`)
       return count
     }
 
     if (!sourceUrl) throw new Error("Provide a dictionary JSON source URL before downloading JMdict.")
     const url = new URL(sourceUrl)
     if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Dictionary source must be an HTTP or HTTPS URL.")
-    console.log("[Hakkutsu] Downloading JMdict...")
+    console.log("[Hakku] Downloading JMdict...")
     const response = await fetch(url.href)
     
     if (!response.ok) {
@@ -55,7 +55,7 @@ export async function syncDictionary(sourceUrl?: string): Promise<number> {
 
     return await importDictionary(await response.json())
   } catch (error) {
-    console.error("[Hakkutsu] Dictionary sync failed:", error)
+    console.error("[Hakku] Dictionary sync failed:", error)
     throw error
   }
 }

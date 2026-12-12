@@ -1,7 +1,7 @@
 import { hasKanji } from "~/shared/japanese/japanese";
 
 // Check ancestors, not just the immediate parent: native ruby often contains rb/span.
-const EXCLUDED = "script, style, noscript, textarea, input, select, button, code, pre, svg, canvas, audio, video, iframe, rt, rp, [hidden], [aria-hidden='true'], [contenteditable]:not([contenteditable='false']), .hk-popup, .hk-density-badge, hakkutsu-inline-dictionary-host, #hakkutsu-inline-dictionary-host";
+const EXCLUDED = "script, style, noscript, textarea, input, select, button, code, pre, svg, canvas, audio, video, iframe, rt, rp, [hidden], [aria-hidden='true'], [contenteditable]:not([contenteditable='false']), .hk-popup, .hk-density-badge, hakku-inline-dictionary-host, #hakku-inline-dictionary-host";
 
 export function eligiblePageText(node: Node, includeRuby = false): node is Text {
   return node.nodeType === Node.TEXT_NODE && !!node.parentElement &&

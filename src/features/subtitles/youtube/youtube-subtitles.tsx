@@ -24,10 +24,10 @@ import { deduplicateCueText } from "~/shared/japanese/text-normalization";
 import { findSmartCue } from "~/features/subtitles/shared/smart-cue";
 import { observePrimaryVideo, subscribeToVideoTime, trackVideoImmersion } from "~/features/subtitles/shared/video-runtime";
 import {
-  type HakkutsuYouTubeSyncedData,
+  type HakkuYouTubeSyncedData,
 } from "~/features/subtitles/youtube/youtube-bridge";
 
-const YT_GLOBAL_STYLE_ID = "hakkutsu-yt-global-style";
+const YT_GLOBAL_STYLE_ID = "hakku-yt-global-style";
 
 function injectYouTubeGlobalStyle(hideNative: boolean): void {
   let styleEl = document.getElementById(YT_GLOBAL_STYLE_ID) as HTMLStyleElement | null;
@@ -42,7 +42,7 @@ function injectYouTubeGlobalStyle(hideNative: boolean): void {
     ${
       hideNative
         ? `
-      /* Visually conceal native captions so Hakkutsu interactive overlay replaces them */
+      /* Visually conceal native captions so Hakku interactive overlay replaces them */
       .ytp-caption-window-container,
       .caption-window,
       .ytp-caption-segment {
@@ -94,7 +94,7 @@ function extractYouTubeCaptionTracksFromHtml(): SubtitleTrackOption[] {
       }
     }
   } catch (err) {
-    console.warn("[Hakkutsu] Static caption tracks parse error:", err);
+    console.warn("[Hakku] Static caption tracks parse error:", err);
   }
 
   // Synthesize Japanese Auto-Translate track if video has other language tracks (e.g. English)
@@ -190,7 +190,7 @@ export default function YouTubeSubtitlesOverlay() {
 
   useEffect(() => {
     const syncHostPlacement = () => {
-      const host = document.querySelector("hakkutsu-youtube-subtitles-host");
+      const host = document.querySelector("hakku-youtube-subtitles-host");
       if (!host) return;
 
       const fsEl = document.fullscreenElement as HTMLElement | null;
@@ -339,13 +339,13 @@ export default function YouTubeSubtitlesOverlay() {
         });
         setError(null);
       } catch (err) {
-        console.warn("[Hakkutsu Subtitles] Primary track fetch failed, using live DOM fallback:", err);
+        console.warn("[Hakku Subtitles] Primary track fetch failed, using live DOM fallback:", err);
         if (loadId !== primaryLoadIdRef.current) return;
         primarySelectionRef.current!.status = "failed";
         setError(err instanceof Error ? err.message : "Could not load subtitles");
         // Re-discover runtime URLs once after failure. Repeated publications of
         // the same failed URL are ignored, while a newly signed URL is retried.
-        document.dispatchEvent(new CustomEvent("hakkutsu:request-youtube-tracks"));
+        document.dispatchEvent(new CustomEvent("hakku:request-youtube-tracks"));
       } finally {
         if (loadId === primaryLoadIdRef.current) setLoading(false);
       }
@@ -408,7 +408,7 @@ export default function YouTubeSubtitlesOverlay() {
 
   const handleSyncedTracks = useCallback(
     async (e: Event) => {
-      const detail = (e as CustomEvent).detail as HakkutsuYouTubeSyncedData | undefined;
+      const detail = (e as CustomEvent).detail as HakkuYouTubeSyncedData | undefined;
       if (!detail || !Array.isArray(detail.tracks)) return;
 
       const videoChanged = detail.videoId !== currentVideoIdRef.current;
@@ -496,11 +496,11 @@ export default function YouTubeSubtitlesOverlay() {
   syncedTracksHandlerRef.current = handleSyncedTracks;
   useEffect(() => {
     const listener = (event: Event) => void syncedTracksHandlerRef.current(event);
-    document.addEventListener("hakkutsu:youtube-synced-tracks", listener);
-    document.dispatchEvent(new CustomEvent("hakkutsu:request-youtube-tracks"));
+    document.addEventListener("hakku:youtube-synced-tracks", listener);
+    document.dispatchEvent(new CustomEvent("hakku:request-youtube-tracks"));
 
     return () => {
-      document.removeEventListener("hakkutsu:youtube-synced-tracks", listener);
+      document.removeEventListener("hakku:youtube-synced-tracks", listener);
       ++primaryLoadIdRef.current;
       ++secondaryLoadIdRef.current;
     };
@@ -780,7 +780,7 @@ export default function YouTubeSubtitlesOverlay() {
         btn = document.createElement("button");
         btn.id = "hk-yt-toolbar-btn";
         btn.className = "ytp-button hk-yt-btn";
-        btn.title = "Hakkutsu Subtitles (発掘) · Click to Toggle · Hover for Shortcuts";
+        btn.title = "Hakku Subtitles · Click to Toggle · Hover for Shortcuts";
 
         btn.onclick = (e) => {
           e.stopPropagation();
@@ -851,7 +851,7 @@ export default function YouTubeSubtitlesOverlay() {
           primarySelectionRef.current = null;
           setError(null);
           setLoading(true);
-          document.dispatchEvent(new CustomEvent("hakkutsu:request-youtube-tracks"));
+          document.dispatchEvent(new CustomEvent("hakku:request-youtube-tracks"));
         }}
         isEnabled={isEnabled}
         loading={loading}
@@ -879,7 +879,7 @@ export default function YouTubeSubtitlesOverlay() {
         onLoadCustomSubtitles={handleCustomSubtitleLoaded}
         onSeekTime={(timeSec) => {
           document.dispatchEvent(
-            new CustomEvent("hakkutsu:youtube-seek", {
+            new CustomEvent("hakku:youtube-seek", {
               detail: { timeSec: Math.max(0, timeSec) },
             })
           );
@@ -892,7 +892,7 @@ export default function YouTubeSubtitlesOverlay() {
         onSeekToCue={(cue) => {
           const targetTime = Math.max(0, cue.start + offset);
           document.dispatchEvent(
-            new CustomEvent("hakkutsu:youtube-seek", {
+            new CustomEvent("hakku:youtube-seek", {
               detail: { timeSec: targetTime },
             })
           );

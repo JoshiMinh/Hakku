@@ -1,6 +1,6 @@
 import { ankiJA } from "./anki-locales";
 /**
- * Japanese (ja) UI Locale Strings for Hakkutsu
+ * Japanese (ja) UI Locale Strings for Hakku
  */
 export const ja = {
   ...ankiJA,
@@ -12,7 +12,7 @@ export const ja = {
   app_subtitle: "学習 & 設定",
   
   // Popup & Quick Translate
-  popup_title: "Hakkutsu",
+  popup_title: "Hakku",
   popup_subtitle: "日本語イマーシブ学習",
   popup_tab_translate: "翻訳",
   popup_tab_review: "復習",
@@ -32,7 +32,7 @@ export const ja = {
   popup_ready: "解析の準備ができました。",
   
   // Quick Lookup / Inline Dictionary
-  dict_header_lookup: "Hakkutsu 検索",
+  dict_header_lookup: "Hakku 検索",
   dict_header_ai: "文法・構文解析",
   dict_header_dict: "辞書",
   dict_badge_ai: "JMDict",

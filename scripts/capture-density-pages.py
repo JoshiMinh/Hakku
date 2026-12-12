@@ -14,7 +14,7 @@ PAGES = {
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
     for name, url in PAGES.items():
-        request = urllib.request.Request(url, headers={"User-Agent": "Hakkutsu-local-validation/2.6.2"})
+        request = urllib.request.Request(url, headers={"User-Agent": "Hakku-local-validation/2.6.2"})
         raw = urllib.request.urlopen(request, timeout=30).read()
         data = {"url": url, "capturedAt": datetime.now(timezone.utc).isoformat(),
                 "sha256": hashlib.sha256(raw).hexdigest(), "html": raw.decode("utf-8")}

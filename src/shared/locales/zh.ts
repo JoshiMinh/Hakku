@@ -1,6 +1,6 @@
 import { ankiZH } from "./anki-locales";
 /**
- * Chinese (zh) UI Locale Strings for Hakkutsu
+ * Chinese (zh) UI Locale Strings for Hakku
  */
 export const zh = {
   ...ankiZH,
@@ -12,7 +12,7 @@ export const zh = {
   app_subtitle: "学习与设置",
   
   // Popup & Quick Translate
-  popup_title: "Hakkutsu",
+  popup_title: "Hakku",
   popup_subtitle: "日语沉浸式学习",
   popup_tab_translate: "翻译",
   popup_tab_review: "复习",
@@ -32,7 +32,7 @@ export const zh = {
   popup_ready: "准备就绪。",
   
   // Quick Lookup / Inline Dictionary
-  dict_header_lookup: "Hakkutsu 查词",
+  dict_header_lookup: "Hakku 查词",
   dict_header_ai: "语法分析",
   dict_header_dict: "词典",
   dict_badge_ai: "JMDict",

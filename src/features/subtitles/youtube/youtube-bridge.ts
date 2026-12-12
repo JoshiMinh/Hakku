@@ -5,10 +5,10 @@
  * 1. Inspects #movie_player.getAudioTrack()?.captionTracks with runtime POT tokens.
  * 2. Falls back to Android InnerTube and static player responses when live tracks are unavailable.
  * 3. Prepares srv3 timedtext URLs.
- * 4. Communicates with Hakkutsu's content script via CustomEvents.
+ * 4. Communicates with Hakku's content script via CustomEvents.
  */
 
-export interface HakkutsuYouTubeTrack {
+export interface HakkuYouTubeTrack {
   id: string;
   label: string;
   language: string;
@@ -17,17 +17,17 @@ export interface HakkutsuYouTubeTrack {
   kind?: string;
 }
 
-export interface HakkutsuYouTubeSyncedData {
+export interface HakkuYouTubeSyncedData {
   videoId: string;
   title: string;
-  tracks: HakkutsuYouTubeTrack[];
+  tracks: HakkuYouTubeTrack[];
   error?: string;
 }
 
 export function initYouTubePageBridge(): void {
   function bridgeMain() {
-    if ((window as any).__HAKKUTSU_YT_BRIDGE_INITIALIZED__) return;
-    (window as any).__HAKKUTSU_YT_BRIDGE_INITIALIZED__ = true;
+    if ((window as any).__HAKKU_YT_BRIDGE_INITIALIZED__) return;
+    (window as any).__HAKKU_YT_BRIDGE_INITIALIZED__ = true;
 
     interface CaptionTrackDef {
       baseUrl?: string;
@@ -99,7 +99,7 @@ export function initYouTubePageBridge(): void {
       }
     };
 
-    const normalizeTrack = (track: CaptionTrackDef, client?: string): HakkutsuYouTubeTrack | null => {
+    const normalizeTrack = (track: CaptionTrackDef, client?: string): HakkuYouTubeTrack | null => {
       const timedTextUrl = track.url || track.baseUrl;
       const language = track.languageCode;
       if (!timedTextUrl || !language) return null;
@@ -117,7 +117,7 @@ export function initYouTubePageBridge(): void {
       };
     };
 
-    async function tracksFromPlayerAudioTrack(videoId: string): Promise<{ title: string; tracks: HakkutsuYouTubeTrack[] } | null> {
+    async function tracksFromPlayerAudioTrack(videoId: string): Promise<{ title: string; tracks: HakkuYouTubeTrack[] } | null> {
       const result = await pollCondition(() => {
         const player = document.querySelector<any>("#movie_player");
         if (!player) return false;
@@ -129,7 +129,7 @@ export function initYouTubePageBridge(): void {
         if (Array.isArray(tracks) && tracks.length > 0) {
           const normalized = tracks
             .map((track) => normalizeTrack(track))
-            .filter((t): t is HakkutsuYouTubeTrack => t !== null);
+            .filter((t): t is HakkuYouTubeTrack => t !== null);
 
           // Static WEB tracks often appear before their runtime token. Wait
           // for usable player URLs rather than returning those too early.
@@ -152,7 +152,7 @@ export function initYouTubePageBridge(): void {
       return null;
     }
 
-    async function tracksFromAndroidInnerTube(videoId: string): Promise<{ title: string; tracks: HakkutsuYouTubeTrack[] } | null> {
+    async function tracksFromAndroidInnerTube(videoId: string): Promise<{ title: string; tracks: HakkuYouTubeTrack[] } | null> {
       const controller = new AbortController();
       let timer: ReturnType<typeof setTimeout> | undefined;
       try {
@@ -187,18 +187,18 @@ export function initYouTubePageBridge(): void {
         if (Array.isArray(captionTracks) && captionTracks.length > 0) {
           const tracks = captionTracks
             .map((track) => normalizeTrack(track, "ANDROID"))
-            .filter((t): t is HakkutsuYouTubeTrack => t !== null);
+            .filter((t): t is HakkuYouTubeTrack => t !== null);
           return { title, tracks };
         }
       } catch (err) {
-        console.warn("[Hakkutsu Bridge] Android InnerTube error:", err);
+        console.warn("[Hakku Bridge] Android InnerTube error:", err);
       } finally {
         if (timer !== undefined) clearTimeout(timer);
       }
       return null;
     }
 
-    function tracksFromInitialResponse(videoId: string): { title: string; tracks: HakkutsuYouTubeTrack[] } | null {
+    function tracksFromInitialResponse(videoId: string): { title: string; tracks: HakkuYouTubeTrack[] } | null {
       try {
         const player = document.querySelector<any>("#movie_player");
         const playerResponse = player?.getPlayerResponse?.();
@@ -212,7 +212,7 @@ export function initYouTubePageBridge(): void {
         if (Array.isArray(captionTracks) && captionTracks.length > 0) {
           const tracks = captionTracks
             .map((track) => normalizeTrack(track))
-            .filter((t): t is HakkutsuYouTubeTrack => t !== null);
+            .filter((t): t is HakkuYouTubeTrack => t !== null);
           if (tracks.length > 0) {
             return { title, tracks };
           }
@@ -225,7 +225,7 @@ export function initYouTubePageBridge(): void {
 
     async function discoverTracks(videoId: string): Promise<void> {
       let title = document.title;
-      let tracks: HakkutsuYouTubeTrack[] = [];
+      let tracks: HakkuYouTubeTrack[] = [];
 
       // Runtime caption URLs carry the current video's token. Static player
       // responses can list the same tracks without that token.
@@ -255,14 +255,14 @@ export function initYouTubePageBridge(): void {
 
       if (inferVideoId() !== videoId) return;
 
-      const data: HakkutsuYouTubeSyncedData = {
+      const data: HakkuYouTubeSyncedData = {
         videoId,
         title,
         tracks,
       };
 
       document.dispatchEvent(
-        new CustomEvent("hakkutsu:youtube-synced-tracks", {
+        new CustomEvent("hakku:youtube-synced-tracks", {
           detail: data,
         })
       );
@@ -279,16 +279,16 @@ export function initYouTubePageBridge(): void {
       return request;
     }
 
-    document.addEventListener("hakkutsu:request-youtube-tracks", () => {
+    document.addEventListener("hakku:request-youtube-tracks", () => {
       void publishCurrentTracks();
     });
 
     const captionRequests = new Map<string, AbortController>();
-    document.addEventListener("hakkutsu:cancel-youtube-caption-content", (event: Event) => {
+    document.addEventListener("hakku:cancel-youtube-caption-content", (event: Event) => {
       const requestId = (event as CustomEvent).detail?.requestId;
       captionRequests.get(requestId)?.abort();
     });
-    document.addEventListener("hakkutsu:request-youtube-caption-content", async (event: Event) => {
+    document.addEventListener("hakku:request-youtube-caption-content", async (event: Event) => {
       const detail = (event as CustomEvent).detail;
       if (typeof detail?.requestId !== "string" || typeof detail?.url !== "string") return;
       const videoId = inferVideoId();
@@ -303,11 +303,11 @@ export function initYouTubePageBridge(): void {
         const response = await fetch(url.toString(), { credentials: "include", signal: controller.signal });
         const text = response.ok ? await response.text() : "";
         if (inferVideoId() !== videoId) throw new Error("Video changed during subtitle request");
-        document.dispatchEvent(new CustomEvent("hakkutsu:youtube-caption-content", {
+        document.dispatchEvent(new CustomEvent("hakku:youtube-caption-content", {
           detail: { requestId: detail.requestId, text, error: response.ok ? undefined : `HTTP ${response.status}` },
         }));
       } catch (error) {
-        document.dispatchEvent(new CustomEvent("hakkutsu:youtube-caption-content", {
+        document.dispatchEvent(new CustomEvent("hakku:youtube-caption-content", {
           detail: { requestId: detail.requestId, error: error instanceof Error ? error.message : String(error) },
         }));
       } finally {
@@ -316,7 +316,7 @@ export function initYouTubePageBridge(): void {
       }
     });
 
-    document.addEventListener("hakkutsu:youtube-seek", (e: Event) => {
+    document.addEventListener("hakku:youtube-seek", (e: Event) => {
       const timeSec = (e as CustomEvent).detail?.timeSec;
       if (typeof timeSec === "number") {
         try {
@@ -325,7 +325,7 @@ export function initYouTubePageBridge(): void {
             player.seekTo(timeSec, true);
           }
         } catch (err) {
-          console.warn("[Hakkutsu Bridge] YouTube seek error:", err);
+          console.warn("[Hakku Bridge] YouTube seek error:", err);
         }
       }
     });
@@ -364,7 +364,7 @@ export function initYouTubePageBridge(): void {
   // direct branch and avoids duplicate injection.
   const extensionRuntime = (globalThis as any).browser?.runtime || (globalThis as any).chrome?.runtime;
   if (extensionRuntime?.id) {
-    const scriptId = "hakkutsu-youtube-main-bridge";
+    const scriptId = "hakku-youtube-main-bridge";
     if (!document.getElementById(scriptId)) {
       const script = document.createElement("script");
       script.id = scriptId;

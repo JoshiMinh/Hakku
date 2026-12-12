@@ -60,7 +60,7 @@ export function MangaOcrImages() {
         setHoveredImage(target);
       } else if (
         !(event.composedPath() as EventTarget[]).some(
-          (item) => item instanceof HTMLElement && item.dataset?.hakkutsuMangaOcr === "true"
+          (item) => item instanceof HTMLElement && item.dataset?.hakkuMangaOcr === "true"
         )
       ) {
         if (!isSelectingRef.current) {
@@ -328,7 +328,7 @@ export function MangaOcrImages() {
     capturingRef.current = scanningRef.current = true;
     setIsSelectingBox(false);
     setDragBox(null);
-    window.dispatchEvent(new CustomEvent("hakkutsu:analysis-dismiss", { detail: { force: true } }));
+    window.dispatchEvent(new CustomEvent("hakku:analysis-dismiss", { detail: { force: true } }));
     try {
       // Let React remove OCR controls before a screenshot fallback.
       await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
@@ -372,7 +372,7 @@ export function MangaOcrImages() {
       if (selection && highlights.length === 1) {
         const highlight = highlights[0];
         const currentRect = image.getBoundingClientRect();
-        window.dispatchEvent(new CustomEvent("hakkutsu:analyze", { detail: {
+        window.dispatchEvent(new CustomEvent("hakku:analyze", { detail: {
           text: highlight.text, x: currentRect.left + (highlight.x + highlight.width / 2) * currentRect.width,
           y: currentRect.top + (highlight.y + highlight.height) * currentRect.height,
           mode: "dictionary", transient: false, imageUrl: highlight.imageUrl,
@@ -409,8 +409,8 @@ export function MangaOcrImages() {
         highlights: item.highlights.map(h => h.id === id ? { ...h, text, region: { ...h.region, text } } : h),
       })));
     };
-    window.addEventListener("hakkutsu:ocr-region-updated", update);
-    return () => window.removeEventListener("hakkutsu:ocr-region-updated", update);
+    window.addEventListener("hakku:ocr-region-updated", update);
+    return () => window.removeEventListener("hakku:ocr-region-updated", update);
   }, []);
 
   const imageRect = hoveredImage?.isConnected ? hoveredImage.getBoundingClientRect() : null;
@@ -500,7 +500,7 @@ export function MangaOcrImages() {
       {/* Floating Toolbar with Manga OCR & Select Box buttons */}
       {showControls && !capturingRef.current && (
         <div
-          data-hakkutsu-manga-ocr="true"
+          data-hakku-manga-ocr="true"
           style={{
             position: "fixed",
             zIndex: 2147483646,
@@ -515,7 +515,7 @@ export function MangaOcrImages() {
           {/* 1. Manga OCR Auto Scan Button */}
           <button
             type="button"
-            data-hakkutsu-manga-ocr="true"
+            data-hakku-manga-ocr="true"
             title={error || t("ocr_btn_trigger")}
             aria-label={t("ocr_btn_trigger")}
             onClick={() => hoveredImage && void scanImage(hoveredImage)}
@@ -541,7 +541,7 @@ export function MangaOcrImages() {
           {/* 2. Drag-to-Select (Snipping) Button */}
           <button
             type="button"
-            data-hakkutsu-manga-ocr="true"
+            data-hakku-manga-ocr="true"
             title={t("ocr_select_box_hint")}
             aria-label={t("ocr_btn_select_box")}
             onClick={() => { setError(null); setIsSelectingBox((prev) => !prev); }}
@@ -570,7 +570,7 @@ export function MangaOcrImages() {
       {/* Error / Empty-State Hint Toast */}
       {showControls && error && !capturingRef.current && (
         <div
-          data-hakkutsu-manga-ocr="true"
+          data-hakku-manga-ocr="true"
           role={emptyResult ? "status" : "alert"}
           style={{
             position: "fixed",
@@ -607,7 +607,7 @@ export function MangaOcrImages() {
       {/* Drag-to-Select Capture Overlay */}
       {isSelectingBox && imageRect && (
         <div
-          data-hakkutsu-manga-ocr="true"
+          data-hakku-manga-ocr="true"
           onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
@@ -650,13 +650,13 @@ export function MangaOcrImages() {
                 key={highlight.id}
                 type="button"
                 className="hk-manga-region"
-                data-hakkutsu-manga-ocr="true"
+                data-hakku-manga-ocr="true"
                 aria-label={highlight.text}
                 title={highlight.text}
                 aria-haspopup="dialog"
                 onClick={(event) =>
                   window.dispatchEvent(
-                    new CustomEvent("hakkutsu:analyze", {
+                    new CustomEvent("hakku:analyze", {
                       detail: {
                         text: highlight.text,
                         x: x + width / 2,

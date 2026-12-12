@@ -378,9 +378,9 @@ export const SubtitleScriptDrawer: React.FC<SubtitleScriptDrawerProps> = ({
   useEffect(() => {
     const opened = () => setLookupOpen(true);
     const closed = () => setLookupOpen(false);
-    window.addEventListener("hakkutsu:analysis-opened", opened);
-    window.addEventListener("hakkutsu:analysis-closed", closed);
-    return () => { window.removeEventListener("hakkutsu:analysis-opened", opened); window.removeEventListener("hakkutsu:analysis-closed", closed); };
+    window.addEventListener("hakku:analysis-opened", opened);
+    window.addEventListener("hakku:analysis-closed", closed);
+    return () => { window.removeEventListener("hakku:analysis-opened", opened); window.removeEventListener("hakku:analysis-closed", closed); };
   }, []);
   const [copiedCueIdx, setCopiedCueIdx] = useState<number | null>(null);
   const [minedCueIndices, setMinedCueIndices] = useState<Set<number>>(new Set());
@@ -652,7 +652,7 @@ export const SubtitleScriptDrawer: React.FC<SubtitleScriptDrawerProps> = ({
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
       copyTimerRef.current = window.setTimeout(() => setCopiedCueIdx(null), 1500);
     } catch (err) {
-      console.warn("[Hakkutsu] Copy transcript cue failed:", err);
+      console.warn("[Hakku] Copy transcript cue failed:", err);
     }
   }, []);
 
@@ -679,9 +679,9 @@ export const SubtitleScriptDrawer: React.FC<SubtitleScriptDrawerProps> = ({
       });
       if (response?.type !== "SRS_RESULT") throw new Error(response?.payload?.error || "Could not save cue");
       setMinedCueIndices((prev) => new Set([...prev, idx]));
-      window.dispatchEvent(new Event("hakkutsu:srs-updated"));
+      window.dispatchEvent(new Event("hakku:srs-updated"));
     } catch (err) {
-      console.warn("[Hakkutsu] Mine cue to SRS failed:", err);
+      console.warn("[Hakku] Mine cue to SRS failed:", err);
     }
   }, [secondaryMap, sourceUrl, videoTitle]);
 
@@ -723,7 +723,7 @@ export const SubtitleScriptDrawer: React.FC<SubtitleScriptDrawerProps> = ({
     if (onLookup) { onLookup(token.surface, false, token); return; }
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     window.dispatchEvent(
-      new CustomEvent("hakkutsu:analyze", {
+      new CustomEvent("hakku:analyze", {
         detail: {
           text: token.surface,
           token,
@@ -743,7 +743,7 @@ export const SubtitleScriptDrawer: React.FC<SubtitleScriptDrawerProps> = ({
     if (onLookup) { onLookup(token.surface, true, token); return; }
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     window.dispatchEvent(
-      new CustomEvent("hakkutsu:analyze", {
+      new CustomEvent("hakku:analyze", {
         detail: {
           text: token.surface,
           token,
@@ -761,17 +761,17 @@ export const SubtitleScriptDrawer: React.FC<SubtitleScriptDrawerProps> = ({
   const handleTokenMouseLeave = useCallback((e: React.MouseEvent) => {
     if (onDismissLookup) { onDismissLookup(false); return; }
     const relatedTarget = e.relatedTarget as HTMLElement | null;
-    const shadowHost = document.getElementById("hakkutsu-inline-dictionary-host");
+    const shadowHost = document.getElementById("hakku-inline-dictionary-host");
     if (
       relatedTarget &&
       (relatedTarget.closest?.(".hk-popup") ||
-        relatedTarget.id === "hakkutsu-inline-dictionary-host" ||
+        relatedTarget.id === "hakku-inline-dictionary-host" ||
         relatedTarget === shadowHost ||
         shadowHost?.contains(relatedTarget))
     ) {
       return;
     }
-    window.dispatchEvent(new CustomEvent("hakkutsu:analysis-dismiss"));
+    window.dispatchEvent(new CustomEvent("hakku:analysis-dismiss"));
   }, [onDismissLookup]);
 
   if (!isOpen) return null;

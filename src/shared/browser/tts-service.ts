@@ -1,7 +1,7 @@
 import { getLanguageConfig } from "~/shared/locales";
 
 /**
- * High-Quality Text-to-Speech (TTS) Service for Hakkutsu.
+ * High-Quality Text-to-Speech (TTS) Service for Hakku.
  * Uses Google Translate natural neural voice via extension background proxy
  * (immune to page CSP and CORS restrictions), with browser SpeechSynthesis as fallback.
  */
@@ -75,7 +75,7 @@ class TtsService {
           return;
         }
       } catch (e) {
-        console.warn("[Hakkutsu TTS] Background proxy failed, trying direct audio:", e);
+        console.warn("[Hakku TTS] Background proxy failed, trying direct audio:", e);
       }
     }
 
@@ -89,13 +89,13 @@ class TtsService {
       this.currentAudio = audio;
 
       audio.onerror = () => {
-        console.warn("[Hakkutsu TTS] Direct Google TTS failed, using browser SpeechSynthesis fallback.");
+        console.warn("[Hakku TTS] Direct Google TTS failed, using browser SpeechSynthesis fallback.");
         this.playBrowserSpeechFallback(cleanText, fallbackTtsLocale);
       };
 
       await audio.play();
     } catch (err) {
-      console.warn("[Hakkutsu TTS] Audio playback rejected, using browser fallback:", err);
+      console.warn("[Hakku TTS] Audio playback rejected, using browser fallback:", err);
       this.playBrowserSpeechFallback(cleanText, fallbackTtsLocale);
     }
   }
@@ -113,7 +113,7 @@ class TtsService {
         window.speechSynthesis.speak(utterance);
       }
     } catch (err) {
-      console.error("[Hakkutsu TTS] Browser SpeechSynthesis failed:", err);
+      console.error("[Hakku TTS] Browser SpeechSynthesis failed:", err);
     }
   }
 }

@@ -126,7 +126,7 @@ class LlmService {
         };
       }
     } catch (e) {
-      console.warn("[Hakkutsu] Local tokenization error:", e);
+      console.warn("[Hakku] Local tokenization error:", e);
     }
 
     const dictLookup = await lookupWord(text, targetLang);

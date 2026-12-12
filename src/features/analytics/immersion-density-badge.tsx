@@ -54,7 +54,7 @@ export function ImmersionDensityBadge() {
       if (controller.signal.aborted || id !== analysisGeneration.current) return;
       setAnalysis(null);
       setAnalysisError(true);
-      console.warn("[Hakkutsu] Page density analysis error:", err);
+      console.warn("[Hakku] Page density analysis error:", err);
     } finally {
       if (id === analysisGeneration.current) setLoading(false);
     }

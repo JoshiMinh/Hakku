@@ -1,6 +1,6 @@
-# AGENTS.md — Developer & AI Agent Guide (Hakkutsu v2.1.0)
+# AGENTS.md — Developer & AI Agent Guide (Hakku v2.1.0)
 
-Technical architecture, subsystem specifications, developer guardrails, and diagnostic protocols for **Hakkutsu**.
+Technical architecture, subsystem specifications, developer guardrails, and diagnostic protocols for **Hakku**.
 
 ---
 
@@ -10,8 +10,8 @@ Technical architecture, subsystem specifications, developer guardrails, and diag
 * **UI & Styling:** React 18, Lucide Icons, Custom CSS variables & Design Tokens (`src/style.css`)
 * **State Management:** Zustand (`src/lib/utils/settings.ts`) with `chrome.storage.sync` persistence
 * **Local Storage & Databases:**
-  * IndexedDB database `hakkutsu-srs` (store: `cards`, indexes: `by-due-date`, `by-created-at`)
-  * IndexedDB database `HakkutsuDictDB` (store: `jmdict`, indexes: `kanji`, `reading`)
+  * IndexedDB database `hakku-srs` (store: `cards`, indexes: `by-due-date`, `by-created-at`)
+  * IndexedDB database `HakkuDictDB` (store: `jmdict`, indexes: `kanji`, `reading`)
   * `chrome.storage.local` for secondary cache and history
 * **NLP, Morphology & Rendering:**
   * Kuromoji tokenizer (`kuromoji`, `kuroshiro`) with `Intl.Segmenter` fallback
@@ -86,7 +86,7 @@ src/
 
 ---
 
-## 4. Hakkutsu Doctor — Built-in Diagnostic Protocols
+## 4. Hakku Doctor — Built-in Diagnostic Protocols
 
 Whenever requested to run diagnostics, health checks, or validation on the codebase, execute this standard protocol:
 
@@ -126,7 +126,7 @@ pnpm build:firefox  # Firefox MV2 (.output/firefox-mv2)
 
 ### Step 6: Local-First Privacy & Zero Remote Backend Guardrail
 * Ensure **zero user flashcards, learning history, or private data** are sent to any external server.
-* All cards and reviews remain strictly client-side in IndexedDB (`hakkutsu-srs`).
+* All cards and reviews remain strictly client-side in IndexedDB (`hakku-srs`).
 
 ---
 

@@ -20,7 +20,7 @@ export default defineConfig({
     },
     plugins: [
       {
-        name: "hakkutsu-local-tesseract-assets",
+        name: "hakku-local-tesseract-assets",
         apply: "build",
         buildStart() {
           const assets = [
@@ -53,7 +53,7 @@ export default defineConfig({
     },
   }),
   manifest: {
-    name: "Hakkutsu — Japanese Immersion",
+    name: "Hakku — Japanese Immersion",
     description: "Local-first open-source Japanese immersion extension with offline dictionary, Japanese parsing, SRS, and dual subtitles.",
     version: "2.9",
     icons: {
@@ -64,7 +64,7 @@ export default defineConfig({
       "512": "icon-512.png"
     },
     action: {
-      default_title: "Hakkutsu",
+      default_title: "Hakku",
       default_popup: "popup.html",
       default_icon: {
         "16": "icon-16.png",

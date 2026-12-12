@@ -1,5 +1,5 @@
 /**
- * Local WebAssembly OCR Engine for Hakkutsu.
+ * Local WebAssembly OCR Engine for Hakku.
  *
  * Wraps Tesseract.js WASM for client-side Japanese text extraction
  * Supporting both horizontal (jpn) and vertical (jpn_vert) text orientations.
@@ -384,7 +384,7 @@ class OcrEngineService {
       });
       return { ...primary, lines, text: lines.map((line) => line.text).join("\n") };
     } catch (err) {
-      console.error(`[Hakkutsu OCR] Recognition failed with lang ${lang}:`, err);
+      console.error(`[Hakku OCR] Recognition failed with lang ${lang}:`, err);
       // Fallback: If vertical failed, attempt horizontal fallback
       if (lang === "jpn_vert" && (!options.orientation || options.orientation === "auto")) {
         try {
@@ -456,7 +456,7 @@ class OcrEngineService {
     let primary: OcrCropResult | undefined;
     try { primary = await run(direction); } catch (error) {
       lastError = error;
-      console.warn(`[Hakkutsu OCR] Crop ${crop.id} failed in ${direction}:`, error);
+      console.warn(`[Hakku OCR] Crop ${crop.id} failed in ${direction}:`, error);
     }
     if (!explicit && (!primary || score(primary) < 60 || !crop.orientationHint)) {
       try {
@@ -464,7 +464,7 @@ class OcrEngineService {
         if (!primary || score(other) > score(primary)) primary = other;
       } catch (error) {
         lastError = error;
-        console.warn(`[Hakkutsu OCR] Crop ${crop.id} alternative failed:`, error);
+        console.warn(`[Hakku OCR] Crop ${crop.id} alternative failed:`, error);
       }
     }
     // Retry uneven colored backgrounds only when the ordinary crop reading is
@@ -515,7 +515,7 @@ class OcrEngineService {
             results.push(res);
           }
         } catch (err) {
-          console.warn(`[Hakkutsu OCR] Batch crop ${crop.id} error:`, err);
+          console.warn(`[Hakku OCR] Batch crop ${crop.id} error:`, err);
         }
         onProgress?.(i + 1, crops.length);
       }
@@ -534,7 +534,7 @@ class OcrEngineService {
         const worker = await workerPromise;
         await worker.terminate();
       } catch (e) {
-        console.warn(`[Hakkutsu OCR] Error terminating worker ${lang}:`, e);
+        console.warn(`[Hakku OCR] Error terminating worker ${lang}:`, e);
       }
     }
     this.workers.clear();

@@ -1,4 +1,4 @@
-/* Hallmark · component: Anki workflows · theme: existing Hakkutsu tokens
+/* Hallmark · component: Anki workflows · theme: existing Hakku tokens
  * states: default · hover · focus · active · disabled · loading · error · success
  * pre-emit critique: P5 H5 E4 S5 R5 V4 */
 .hk-anki-dialog { box-sizing: border-box; width: min(55rem, calc(100vw - 2rem)); height: min(50rem, calc(100dvh - 2rem)); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; overflow: visible; border: 1px solid var(--hk-border); border-radius: var(--hk-radius-lg); background: var(--hk-bg-secondary); color: var(--hk-text-primary); font-family: var(--hk-font-sans); font-size: var(--hk-text-sm); box-shadow: var(--hk-shadow-lg); }

@@ -5,7 +5,7 @@ export function installTranscriptPanelRouter() {
     void chrome.tabs.sendMessage(tabId, { type: "TRANSCRIPT_VISIBILITY", payload: { open } }).catch(() => {});
   };
   chrome.runtime.onConnect.addListener((port) => {
-    if (port.name !== "hakkutsu-transcript-panel") return;
+    if (port.name !== "hakku-transcript-panel") return;
     const state: { tabId?: number; request: number } = { request: 0 };
     panels.set(port, state);
     port.onMessage.addListener(async (message) => {

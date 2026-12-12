@@ -1,4 +1,4 @@
-# Hakkutsu 2.6.2 validation — 2026-10-20
+# Hakku 2.6.2 validation — 2026-10-20
 
 | Check | Result |
 | --- | --- |

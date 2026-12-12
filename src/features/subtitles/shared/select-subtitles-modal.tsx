@@ -373,7 +373,7 @@ export const SelectSubtitlesModal: React.FC<SelectSubtitlesModalProps> = ({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="hakkutsu-subtitle-modal-title"
+        aria-labelledby="hakku-subtitle-modal-title"
         tabIndex={-1}
         style={{
           width: "100%",
@@ -404,7 +404,7 @@ export const SelectSubtitlesModal: React.FC<SelectSubtitlesModalProps> = ({
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <Subtitles size={18} color="#c084fc" />
             <div>
-              <h2 id="hakkutsu-subtitle-modal-title" style={{ margin: 0, fontSize: "15px", fontWeight: 700, color: "#fff" }}>
+              <h2 id="hakku-subtitle-modal-title" style={{ margin: 0, fontSize: "15px", fontWeight: 700, color: "#fff" }}>
                 {t("sub_modal_title") || "Select Subtitles"}
               </h2>
               <div

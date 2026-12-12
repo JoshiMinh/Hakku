@@ -1,6 +1,6 @@
 import { ankiKO } from "./anki-locales";
 /**
- * Korean (ko) UI Locale Strings for Hakkutsu
+ * Korean (ko) UI Locale Strings for Hakku
  */
 export const ko = {
   ...ankiKO,
@@ -12,7 +12,7 @@ export const ko = {
   app_subtitle: "학습 및 설정",
   
   // Popup & Quick Translate
-  popup_title: "Hakkutsu",
+  popup_title: "Hakku",
   popup_subtitle: "몰입형 일본어 학습",
   popup_tab_translate: "번역",
   popup_tab_review: "복습",
@@ -32,7 +32,7 @@ export const ko = {
   popup_ready: "분석 준비 완료.",
   
   // Quick Lookup / Inline Dictionary
-  dict_header_lookup: "Hakkutsu 검색",
+  dict_header_lookup: "Hakku 검색",
   dict_header_ai: "문법 분석",
   dict_header_dict: "사전",
   dict_badge_ai: "JMDict",

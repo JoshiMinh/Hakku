@@ -37,7 +37,7 @@ export function SyncRows({ rows, plan, busy, statuses, changeRow }: {
         <legend>{ankiFieldLabel(conflict.field, t)} · {t("anki_conflict")}</legend>
         {(["local", "anki"] as const).map(side => <label key={side} className={row.choices[conflict.field] === side ? "is-selected" : ""}>
           <span><input type="radio" name={`${plan.profile}:${row.id}:${conflict.field}`} checked={row.choices[conflict.field] === side}
-            onChange={() => changeRow(row.id, old => ({ ...old, choices: { ...old.choices, [conflict.field]: side } }))} />{side === "local" ? "Hakkutsu" : "Anki"}</span>
+            onChange={() => changeRow(row.id, old => ({ ...old, choices: { ...old.choices, [conflict.field]: side } }))} />{side === "local" ? "Hakku" : "Anki"}</span>
           <FieldPreview value={side === "local" ? conflict.local : conflict.anki}
             profile={side === "local" ? row.local?.anki?.profile || row.local?.media_profile || plan.profile : plan.profile} />
         </label>)}

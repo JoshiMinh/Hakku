@@ -2,7 +2,7 @@ import { Readability } from "@mozilla/readability";
 import { yieldToPage } from "./page-text";
 import type { PageDensityAnalysis } from "./types";
 
-const EXCLUDED = "script,style,noscript,textarea,input,select,button,code,pre,svg,canvas,audio,video,iframe,rt,rp,nav,aside,footer,[role=navigation],[role=complementary],[hidden],[aria-hidden=true],[contenteditable]:not([contenteditable=false]),.hk-popup,.hk-density-badge,hakkutsu-inline-dictionary-host,#hakkutsu-inline-dictionary-host";
+const EXCLUDED = "script,style,noscript,textarea,input,select,button,code,pre,svg,canvas,audio,video,iframe,rt,rp,nav,aside,footer,[role=navigation],[role=complementary],[hidden],[aria-hidden=true],[contenteditable]:not([contenteditable=false]),.hk-popup,.hk-density-badge,hakku-inline-dictionary-host,#hakku-inline-dictionary-host";
 const BLOCK = /^(ADDRESS|ARTICLE|BLOCKQUOTE|BR|DD|DIV|DL|DT|FIGCAPTION|FIGURE|H[1-6]|HR|LI|MAIN|OL|P|SECTION|TABLE|TD|TH|TR|UL)$/;
 export function checkDensityAbort(signal?: AbortSignal) { signal?.throwIfAborted(); }
 

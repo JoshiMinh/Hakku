@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import type { StateStorage } from "zustand/middleware";
 import type { ExtensionSettings } from "~/features/settings/types";
 import { DEFAULT_SETTINGS } from "~/features/settings/types";
+import { migrateLegacyStorage } from "~/shared/storage/rename-migration";
 
 interface SettingsState {
   settings: ExtensionSettings;
@@ -14,8 +15,9 @@ interface SettingsState {
 const chromeStorage: StateStorage = {
   getItem: async (name: string): Promise<string | null> => {
     try {
-      const result = await chrome.storage.sync.get(name);
-      return result[name] || null;
+      await migrateLegacyStorage();
+      const result = await chrome.storage.sync.get([name, "hakkutsu_settings"]);
+      return result[name] || result["hakkutsu_settings"] || null;
     } catch {
       return null;
     }
@@ -40,7 +42,7 @@ export const useSettingsStore = create<SettingsState>()(
         })),
     }),
     {
-      name: "hakkutsu_settings",
+      name: "hakku_settings",
       storage: createJSONStorage(() => chromeStorage),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
@@ -52,7 +54,7 @@ export const useSettingsStore = create<SettingsState>()(
 // Sync state across different extension contexts (e.g. options page, popup, background)
 if (typeof chrome !== "undefined" && chrome.storage) {
   chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName === "sync" && changes["hakkutsu_settings"]) {
+    if (areaName === "sync" && changes["hakku_settings"]) {
       // Trigger a rehydrate if it was changed in another context
       useSettingsStore.persist.rehydrate();
     }

@@ -10,7 +10,7 @@ export default defineContentScript({
   cssInjectionMode: "ui",
   async main(ctx) {
     const ui = await createShadowRootUi(ctx, {
-      name: "hakkutsu-inline-dictionary-host",
+      name: "hakku-inline-dictionary-host",
       position: "inline",
       anchor: "body",
       css: customCss,

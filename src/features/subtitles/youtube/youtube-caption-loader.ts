@@ -10,13 +10,13 @@ export function requestPageCaptionContent(url: string, signal?: AbortSignal): Pr
     const requestId = `caption-${Date.now()}-${++requestSequence}`;
     const finish = (text?: string, error?: string) => {
       clearTimeout(timer);
-      document.removeEventListener("hakkutsu:youtube-caption-content", listener);
+      document.removeEventListener("hakku:youtube-caption-content", listener);
       signal?.removeEventListener("abort", abort);
       if (error) reject(new Error(error));
       else resolve(text || "");
     };
     const abort = () => {
-      document.dispatchEvent(new CustomEvent("hakkutsu:cancel-youtube-caption-content", { detail: { requestId } }));
+      document.dispatchEvent(new CustomEvent("hakku:cancel-youtube-caption-content", { detail: { requestId } }));
       finish(undefined, "Caption request cancelled");
     };
     const listener = (event: Event) => {
@@ -25,9 +25,9 @@ export function requestPageCaptionContent(url: string, signal?: AbortSignal): Pr
       finish(typeof result.text === "string" ? result.text : "", result.error);
     };
     const timer = setTimeout(() => finish(undefined, "YouTube caption request timed out"), 9000);
-    document.addEventListener("hakkutsu:youtube-caption-content", listener);
+    document.addEventListener("hakku:youtube-caption-content", listener);
     signal?.addEventListener("abort", abort, { once: true });
-    document.dispatchEvent(new CustomEvent("hakkutsu:request-youtube-caption-content", { detail: { requestId, url } }));
+    document.dispatchEvent(new CustomEvent("hakku:request-youtube-caption-content", { detail: { requestId, url } }));
   });
 }
 

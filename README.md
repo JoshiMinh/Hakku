@@ -1,16 +1,18 @@
 <div align="center">
-  <img src="public/assets/icon.png" alt="Hakkutsu" width="96" height="96">
-  <h1>Hakkutsu <span lang="ja">発掘</span></h1>
+  <img src="public/assets/icon.png" alt="Hakku" width="96" height="96">
+  <h1>Hakku</h1>
   <p>Local-first Japanese immersion extension. Read, watch, mine, and review without leaving the page.</p>
 
-  [Website](https://joshiminh.github.io/Hakkutsu/) · [Privacy](privacy.html) · [Ko-fi](https://ko-fi.com/joshiminh)
+  <p>Formerly known as Hakkutsu (発掘).</p>
+
+  [Website](https://joshiminh.github.io/Hakku/) · [Privacy](privacy.html) · [Ko-fi](https://ko-fi.com/joshiminh)
 </div>
 
 ---
 
 ![Inline dictionary lookup](screenshots/lookup.png)
 
-Hakkutsu is a browser extension for Japanese immersion. It brings inline dictionary lookup, interactive video subtitles, manga OCR, sentence mining, AnkiConnect export, and built-in spaced repetition into one local-first workflow.
+Hakku is a browser extension for Japanese immersion. It brings inline dictionary lookup, interactive video subtitles, manga OCR, sentence mining, AnkiConnect export, and built-in spaced repetition into one local-first workflow.
 
 **Inline lookup** — select or hover over Japanese text to see readings, definitions, JLPT level, pitch accent, kanji stroke order, and audio.
 
@@ -102,4 +104,4 @@ Run `pnpm typecheck`, `pnpm build`, and `pnpm build:firefox` before submitting a
 
 ## License
 
-[MIT](LICENSE) © Hakkutsu contributors.
+[MIT](LICENSE) © Hakku contributors.

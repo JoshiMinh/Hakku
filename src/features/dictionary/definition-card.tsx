@@ -136,7 +136,7 @@ export function DefinitionCard({
         }
       })
       .catch((e) => {
-        console.warn("[Hakkutsu] Irasutoya fetch failed:", e);
+        console.warn("[Hakku] Irasutoya fetch failed:", e);
         if (isMounted) {
           setIrasutoyaImgs([]);
           setSelectedImgUrl(null);
@@ -167,7 +167,7 @@ export function DefinitionCard({
         }
       })
       .catch((e) => {
-        console.warn("[Hakkutsu] Example sentence fetch failed:", e);
+        console.warn("[Hakku] Example sentence fetch failed:", e);
         if (isMounted) setExamples([]);
       })
       .finally(() => {
@@ -195,7 +195,7 @@ export function DefinitionCard({
         }
       })
       .catch((e) => {
-        console.warn("[Hakkutsu] Variant fetch error:", e);
+        console.warn("[Hakku] Variant fetch error:", e);
         if (isMounted) setVariants([]);
       })
       .finally(() => {

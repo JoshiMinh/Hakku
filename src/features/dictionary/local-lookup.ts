@@ -1,7 +1,8 @@
 import { openDB } from "idb"
 import type { IDBPDatabase } from "idb"
+import { migrateLegacyDatabase } from "~/shared/storage/rename-migration"
 
-const DB_NAME = "HakkutsuDictDB"
+const DB_NAME = "HakkuDictDB"
 const STORE_NAME = "jmdict"
 
 let dbInstance: IDBPDatabase | null = null
@@ -12,7 +13,7 @@ export async function getDB(): Promise<IDBPDatabase> {
   if (!opening) {
     // Version 1 could be created by lookup without any stores. Upgrade both
     // fresh installations and those empty databases using the same schema.
-    opening = Promise.resolve().then(() => openDB(DB_NAME, 2, {
+    opening = migrateLegacyDatabase("HakkutsuDictDB", DB_NAME).then(() => openDB(DB_NAME, 2, {
       upgrade(db, _oldVersion, _newVersion, transaction) {
         const store = db.objectStoreNames.contains(STORE_NAME)
           ? transaction.objectStore(STORE_NAME) : db.createObjectStore(STORE_NAME, { keyPath: "id" })
@@ -68,7 +69,7 @@ async function searchDictionaryUncached(query: string): Promise<DictEntry[]> {
 
     return results
   } catch (error) {
-    console.error("[Hakkutsu] Dictionary search failed:", error)
+    console.error("[Hakku] Dictionary search failed:", error)
     return []
   }
 }

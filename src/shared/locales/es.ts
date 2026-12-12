@@ -1,6 +1,6 @@
 import { ankiES } from "./anki-locales";
 /**
- * Spanish UI Locale Strings for Hakkutsu (Español)
+ * Spanish UI Locale Strings for Hakku (Español)
  */
 export const es = {
   ...ankiES,
@@ -12,7 +12,7 @@ export const es = {
   app_subtitle: "Aprendizaje y Ajustes",
   
   // Popup & Quick Translate (Short, single-line tabs)
-  popup_title: "Hakkutsu",
+  popup_title: "Hakku",
   popup_subtitle: "Inmersión en Japonés",
   popup_tab_translate: "Traducir",
   popup_tab_review: "Repasos",
@@ -32,7 +32,7 @@ export const es = {
   popup_ready: "Listo para traducir.",
   
   // Quick Lookup / Inline Dictionary
-  dict_header_lookup: "Búsqueda Hakkutsu",
+  dict_header_lookup: "Búsqueda Hakku",
   dict_header_ai: "Análisis Sintáctico",
   dict_header_dict: "Diccionario",
   dict_badge_ai: "JMdict",

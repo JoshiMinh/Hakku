@@ -27,7 +27,7 @@ export function SupportSection() {
               color: "#ff5e5b",
             }}
           >
-            Support Hakkutsu Development
+            Support Hakku Development
           </h3>
           <p
             style={{
@@ -36,7 +36,7 @@ export function SupportSection() {
               color: "var(--hk-text-muted)",
             }}
           >
-            If you enjoy using Hakkutsu, consider buying me a coffee on Ko-fi!
+            If you enjoy using Hakku, consider buying me a coffee on Ko-fi!
           </p>
         </div>
         <a

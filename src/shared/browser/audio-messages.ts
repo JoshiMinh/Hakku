@@ -26,7 +26,7 @@ export async function handleAudioMessage(
         const dataUrl = `data:audio/mpeg;base64,${base64}`;
         return { type: "TTS_AUDIO_RESULT", payload: { dataUrl } };
       } catch (err: any) {
-        console.warn("[Hakkutsu Background] TTS audio fetch error:", err);
+        console.warn("[Hakku Background] TTS audio fetch error:", err);
         throw new Error(`Failed to fetch TTS audio: ${err.message || err}`);
       }
     }

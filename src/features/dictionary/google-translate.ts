@@ -1,5 +1,5 @@
 /**
- * Google Translate Service for Hakkutsu.
+ * Google Translate Service for Hakku.
  * Provides instant zero-configuration translation fallback when LLM is unavailable,
  * configured with explicit target language routing.
  */
@@ -76,7 +76,7 @@ export class GoogleTranslateService {
       this.cache.set(cacheKey, result);
       return result;
     } catch (err) {
-      console.warn("[Hakkutsu] Google Translate fallback request failed:", err);
+      console.warn("[Hakku] Google Translate fallback request failed:", err);
     }
 
     return { translation: cleanText, romaji: "", reading: "" };

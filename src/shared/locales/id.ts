@@ -1,6 +1,6 @@
 import { ankiID } from "./anki-locales";
 /**
- * Indonesian UI Locale Strings for Hakkutsu (Bahasa Indonesia)
+ * Indonesian UI Locale Strings for Hakku (Bahasa Indonesia)
  */
 export const id = {
   ...ankiID,
@@ -12,7 +12,7 @@ export const id = {
   app_subtitle: "Pembelajaran & Pengaturan",
   
   // Popup & Quick Translate (Short, single-line tabs)
-  popup_title: "Hakkutsu",
+  popup_title: "Hakku",
   popup_subtitle: "Imersi Bahasa Jepang",
   popup_tab_translate: "Terjemah",
   popup_tab_review: "Ulasan",
@@ -32,7 +32,7 @@ export const id = {
   popup_ready: "Siap menerjemahkan.",
   
   // Quick Lookup / Inline Dictionary
-  dict_header_lookup: "Pencarian Hakkutsu",
+  dict_header_lookup: "Pencarian Hakku",
   dict_header_ai: "Analisis Sintaksis",
   dict_header_dict: "Kamus",
   dict_badge_ai: "JMdict",

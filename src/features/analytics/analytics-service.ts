@@ -1,6 +1,7 @@
 import { openDB } from "idb";
 import type { DBSchema, IDBPDatabase } from "idb";
 import type { DailyActivity, OverallAnalyticsSummary } from "./types";
+import { migrateLegacyDatabase } from "~/shared/storage/rename-migration";
 
 interface AnalyticsDBSchema extends DBSchema {
   daily_activity: {
@@ -20,13 +21,13 @@ export function formatLocalDateKey(date: Date = new Date()): string {
 }
 
 export class AnalyticsService {
-  private dbName = "hakkutsu-analytics";
+  private dbName = "hakku-analytics";
   private connection?: Promise<IDBPDatabase<AnalyticsDBSchema>>;
 
   // Content scripts also import this service. Image documents can deny IDB,
   // so opening storage must not prevent unrelated UI from mounting.
   private get dbPromise(): Promise<IDBPDatabase<AnalyticsDBSchema>> {
-    return this.connection ??= Promise.resolve().then(() => openDB<AnalyticsDBSchema>(this.dbName, 1, {
+    return this.connection ??= migrateLegacyDatabase("hakkutsu-analytics", this.dbName).then(() => openDB<AnalyticsDBSchema>(this.dbName, 1, {
       upgrade(db) {
         const store = db.createObjectStore("daily_activity", { keyPath: "date" });
         store.createIndex("by-date", "date");

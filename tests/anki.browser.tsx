@@ -10,11 +10,14 @@ const waitFor = async (check: () => boolean) => {
 };
 const clone = <T,>(value: T): T => structuredClone(value);
 const listener = { addListener() {}, removeListener() {} };
-let stored: Record<string, unknown> = {};
+let stored: Record<string, unknown> = { hakkutsu_vocabulary: [{ id: "legacy", word: "猫", meaning: "cat" }] };
 const settings = { ankiEnabled: true, ankiPreset: "japanese" as const, ankiDeck: "Japanese::Vocabulary", ankiModel: "Japanese", targetLanguage: "en" as const };
+let syncStored: Record<string, unknown> = { hakkutsu_settings: JSON.stringify({ state: { settings }, version: 0 }) };
 Object.defineProperty(globalThis, "chrome", { configurable: true, value: {
-  storage: { sync: { async get() { return { hakkutsu_settings: JSON.stringify({ state: { settings }, version: 0 }) }; }, async set() {} },
-    local: { async get(key: string) { return { [key]: stored[key] }; }, async set(values: Record<string, unknown>) { Object.assign(stored, values); } }, onChanged: listener },
+  storage: { sync: { async get(keys: string | string[]) { return Object.fromEntries((Array.isArray(keys) ? keys : [keys]).filter(key => key in syncStored).map(key => [key, syncStored[key]])); },
+      async set(values: Record<string, unknown>) { Object.assign(syncStored, values); }, async remove(key: string) { delete syncStored[key]; } },
+    local: { async get(keys: string | string[]) { return Object.fromEntries((Array.isArray(keys) ? keys : [keys]).filter(key => key in stored).map(key => [key, stored[key]])); },
+      async set(values: Record<string, unknown>) { Object.assign(stored, values); }, async remove(key: string) { delete stored[key]; } }, onChanged: listener },
   runtime: { getManifest: () => ({ version: "test" }), getURL: (value: string) => value, onMessage: listener, sendMessage: async () => ({}) },
 } });
 
@@ -94,7 +97,33 @@ globalThis.fetch = async (input, init) => {
 };
 
 const run = async () => {
+  const { migrateLegacyStorage } = await import("../src/shared/storage/rename-migration");
+  await migrateLegacyStorage();
+  assert(!("hakkutsu_settings" in syncStored) && "hakku_settings" in syncStored, "legacy settings migrate to the Hakku storage key");
+  assert(!("hakkutsu_vocabulary" in stored) && Array.isArray(stored.hakku_vocabulary), "legacy vocabulary migrates to the Hakku storage key");
+
+  const legacyOpen = indexedDB.open("hakkutsu-srs", 1);
+  legacyOpen.onupgradeneeded = () => {
+    const cards = legacyOpen.result.createObjectStore("cards", { keyPath: "id" });
+    cards.createIndex("by-due-date", "due_date");
+    cards.createIndex("by-created-at", "created_at");
+  };
+  const legacyDb = await new Promise<IDBDatabase>((resolve, reject) => {
+    legacyOpen.onsuccess = () => resolve(legacyOpen.result);
+    legacyOpen.onerror = () => reject(legacyOpen.error);
+  });
+  const legacyTx = legacyDb.transaction("cards", "readwrite");
+  legacyTx.objectStore("cards").put({ id: "rename-migration", word: "猫", due_date: 0, interval: 0, repetition: 0,
+    efactor: 2.5, created_at: 1, updated_at: 1 });
+  await new Promise<void>((resolve, reject) => {
+    legacyTx.oncomplete = () => resolve();
+    legacyTx.onerror = legacyTx.onabort = () => reject(legacyTx.error);
+  });
+  legacyDb.close();
+
   const { localSrs } = await import("../src/features/srs/local-srs");
+  assert((await localSrs.getSrsCard("rename-migration"))?.word === "猫", "legacy review database migrates to the Hakku database");
+  await localSrs.deleteSrsCard("rename-migration");
   const { ankiStorage, withAnkiLock } = await import("../src/features/anki/sync-storage");
   const sync = await import("../src/features/anki/sync-service");
   const review = await import("../src/features/anki/review-service");
@@ -124,7 +153,7 @@ const run = async () => {
   const audio = await loadMedia(profile, "word.wav");
   assert(audio.startsWith("data:audio/wav;base64,"), "Anki audio is loaded locally");
   const image = await uploadLocalMedia(new File([new Uint8Array([1, 2, 3])], "new.png", { type: "image/png" }));
-  assert(image.includes("hakkutsu_") && image.includes(".png"), "uploaded media uses collision-safe filenames");
+  assert(image.includes("hakku_") && image.includes(".png"), "uploaded media uses collision-safe filenames");
   const unsafe = sanitizeAnkiHtml('<b onclick="alert(1)">safe</b><script>alert(1)</script><img src="https://example.com/tracker"><ruby>私<rt>わたし</rt></ruby>');
   assert(!/script|onclick|https:/.test(unsafe) && unsafe.includes("<ruby>"), "previews preserve ruby and strip executable content and remote URLs");
   const session = await review.loadAnkiReview(config);
@@ -157,7 +186,7 @@ const run = async () => {
   const originalSentence = "私はアンです。", originalFurigana = "<ruby>私<rt>わたし</rt></ruby>はアンです。";
   notes.get(100)!.fields.Sentence.value = originalSentence;
   notes.get(100)!.fields["Sentence Furigana"].value = originalFurigana;
-  await localSrs.updateSrsCard(saved.id, { meaning: "Changed in Hakkutsu", sentence: originalSentence, sentence_furigana: originalFurigana,
+  await localSrs.updateSrsCard(saved.id, { meaning: "Changed in Hakku", sentence: originalSentence, sentence_furigana: originalFurigana,
     anki: { ...saved.anki!, baseline: { ...saved.anki!.baseline, Sentence: originalSentence, "Sentence Furigana": originalFurigana },
       localBaseline: { ...saved.anki!.localBaseline, Sentence: originalSentence, "Sentence Furigana": originalFurigana } } });
   notes.get(100)!.fields["Word Meaning"].value = "Changed in Anki";

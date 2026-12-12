@@ -19,10 +19,10 @@ import { useTranslation } from "~/shared/locales";
 import { parseNetflixTtml } from "~/features/subtitles/shared/subtitle-parsers";
 import { deduplicateCueText } from "~/shared/japanese/text-normalization";
 import { findSmartCue, buildSmartCues } from "~/features/subtitles/shared/smart-cue";
-import { type HakkutsuNetflixSyncedData } from "~/features/subtitles/netflix/netflix-bridge";
+import { type HakkuNetflixSyncedData } from "~/features/subtitles/netflix/netflix-bridge";
 import { observePrimaryVideo, subscribeToVideoTime, trackVideoImmersion } from "~/features/subtitles/shared/video-runtime";
 
-const NETFLIX_STYLE_ID = "hakkutsu-netflix-global-style";
+const NETFLIX_STYLE_ID = "hakku-netflix-global-style";
 
 function injectNetflixGlobalStyle(hideNative: boolean): void {
   let styleEl = document.getElementById(NETFLIX_STYLE_ID) as HTMLStyleElement | null;
@@ -35,7 +35,7 @@ function injectNetflixGlobalStyle(hideNative: boolean): void {
   styleEl.textContent = `
     ${youtubeToolbarCss}
 
-    /* ── Hakkutsu Netflix Player Button & Wrapper (page DOM) ── */
+    /* ── Hakku Netflix Player Button & Wrapper (page DOM) ── */
     #hk-netflix-btn-wrapper {
       display: inline-flex !important;
       align-items: center !important;
@@ -96,7 +96,7 @@ function injectNetflixGlobalStyle(hideNative: boolean): void {
     ${
       hideNative
         ? `
-      /* Cleanly hide native Netflix subtitles when Hakkutsu is active while allowing DOM fallback */
+      /* Cleanly hide native Netflix subtitles when Hakku is active while allowing DOM fallback */
       .player-timedtext,
       .player-timedtext *,
       .timedtext-container,
@@ -229,7 +229,7 @@ export default function NetflixSubtitlesOverlay() {
 
   useEffect(() => {
     const syncHostPlacement = () => {
-      const host = document.querySelector("hakkutsu-netflix-subtitles-host");
+      const host = document.querySelector("hakku-netflix-subtitles-host");
       if (!host) return;
 
       const fsEl = document.fullscreenElement as HTMLElement | null;
@@ -275,7 +275,7 @@ export default function NetflixSubtitlesOverlay() {
 
   const handleSyncedTracks = useCallback(
     async (e: Event) => {
-      const detail = (e as CustomEvent).detail as HakkutsuNetflixSyncedData | undefined;
+      const detail = (e as CustomEvent).detail as HakkuNetflixSyncedData | undefined;
       if (!detail || !Array.isArray(detail.tracks)) return;
 
       const currentUrl = window.location.href;
@@ -369,7 +369,7 @@ export default function NetflixSubtitlesOverlay() {
         } else if (selectedSecondaryTrackIdRef.current) {
           const secondary = options.find((t) => t.id === selectedSecondaryTrackIdRef.current);
           if (secondary && !secondary.url && !detail.error) {
-            document.dispatchEvent(new CustomEvent("hakkutsu:netflix-lazy-load-track", {
+            document.dispatchEvent(new CustomEvent("hakku:netflix-lazy-load-track", {
               detail: { trackId: secondary.id },
             }));
           }
@@ -426,7 +426,7 @@ export default function NetflixSubtitlesOverlay() {
               setError(null);
             } catch (err) {
               if (loadId !== primaryLoadIdRef.current) return;
-              console.warn("[Hakkutsu Subtitles] Failed to fetch Netflix TTML:", err);
+              console.warn("[Hakku Subtitles] Failed to fetch Netflix TTML:", err);
               setError("Failed to load Netflix subtitles");
             } finally {
               if (loadId === primaryLoadIdRef.current) setLoading(false);
@@ -435,7 +435,7 @@ export default function NetflixSubtitlesOverlay() {
         } else if (!detail.error && (!subtitleData || currentTrackId !== primaryTrack.id)) {
           // Track URL is lazy; request bridge to fetch it
           document.dispatchEvent(
-            new CustomEvent("hakkutsu:netflix-lazy-load-track", {
+            new CustomEvent("hakku:netflix-lazy-load-track", {
               detail: { trackId: primaryTrack.id },
             })
           );
@@ -451,11 +451,11 @@ export default function NetflixSubtitlesOverlay() {
   syncedTracksHandlerRef.current = handleSyncedTracks;
   useEffect(() => {
     const listener = (event: Event) => void syncedTracksHandlerRef.current(event);
-    document.addEventListener("hakkutsu:netflix-synced-tracks", listener);
-    document.dispatchEvent(new CustomEvent("hakkutsu:request-netflix-tracks"));
+    document.addEventListener("hakku:netflix-synced-tracks", listener);
+    document.dispatchEvent(new CustomEvent("hakku:request-netflix-tracks"));
 
     return () => {
-      document.removeEventListener("hakkutsu:netflix-synced-tracks", listener);
+      document.removeEventListener("hakku:netflix-synced-tracks", listener);
       ++primaryLoadIdRef.current;
       ++secondaryLoadIdRef.current;
     };
@@ -586,7 +586,7 @@ export default function NetflixSubtitlesOverlay() {
     if (!track.url) {
       setLoading(true);
       document.dispatchEvent(
-        new CustomEvent("hakkutsu:netflix-lazy-load-track", {
+        new CustomEvent("hakku:netflix-lazy-load-track", {
           detail: { trackId: track.id },
         })
       );
@@ -665,7 +665,7 @@ export default function NetflixSubtitlesOverlay() {
         }
       }
     } else {
-      document.dispatchEvent(new CustomEvent("hakkutsu:netflix-lazy-load-track", {
+      document.dispatchEvent(new CustomEvent("hakku:netflix-lazy-load-track", {
         detail: { trackId: track.id },
       }));
     }
@@ -688,7 +688,7 @@ export default function NetflixSubtitlesOverlay() {
   const handleSeekTime = useCallback((targetSec: number) => {
     const timeMs = Math.round(Math.max(0, targetSec) * 1000);
     document.dispatchEvent(
-      new CustomEvent("hakkutsu:netflix-seek", {
+      new CustomEvent("hakku:netflix-seek", {
         detail: { timeMs },
       })
     );
@@ -713,10 +713,10 @@ export default function NetflixSubtitlesOverlay() {
     setSecondarySegment(null);
     setError(null);
     setLoading(true);
-    document.dispatchEvent(new CustomEvent("hakkutsu:request-netflix-tracks"));
+    document.dispatchEvent(new CustomEvent("hakku:request-netflix-tracks"));
     if (selectedTrackIdRef.current) {
       document.dispatchEvent(
-        new CustomEvent("hakkutsu:netflix-lazy-load-track", {
+        new CustomEvent("hakku:netflix-lazy-load-track", {
           detail: { trackId: selectedTrackIdRef.current },
         })
       );
@@ -917,7 +917,7 @@ const FloatingNetflixButton: React.FC<{
     >
       <button
         onPointerDown={handlePointerDown}
-        title="Hakkutsu Netflix Control"
+        title="Hakku Netflix Control"
         style={{
           width: "44px",
           height: "44px",

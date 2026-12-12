@@ -3,7 +3,7 @@ import {
   TranslateQuickView,
 } from "~/features/dictionary/quick-lookup";
 /**
- * Hakkutsu Popup — Main Extension Interface
+ * Hakku Popup — Main Extension Interface
  *
  * Single-view design combining Japanese text analysis, translation, and SRS reviews.
  */
@@ -162,7 +162,7 @@ function Popup() {
         <div className="hk-popup-brand">
           <img src={appLogo} alt="" width={28} height={28} />
           <div>
-            <div className="hk-brand-title">Hakkutsu</div>
+            <div className="hk-brand-title">Hakku</div>
             <div className="hk-popup-brand__subtitle">
               {t("popup_subtitle")}
             </div>

@@ -1,5 +1,5 @@
 /**
- * Modular Internationalization and Language Registry System for Hakkutsu
+ * Modular Internationalization and Language Registry System for Hakku
  * Centralizes metadata, dictionary adapters, TTS codes, translation codes,
  * and per-language locale dictionaries.
  */

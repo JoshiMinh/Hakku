@@ -41,7 +41,7 @@ export const GrammarExplanations: React.FC<GrammarExplanationsProps> = ({ patter
                 {pattern.pattern}
               </span>
               {pattern.jlpt_level && (
-                <span className={`hakkutsu-jlpt-badge jlpt-${pattern.jlpt_level.toLowerCase()}`}>
+                <span className={`hakku-jlpt-badge jlpt-${pattern.jlpt_level.toLowerCase()}`}>
                   {pattern.jlpt_level}
                 </span>
               )}

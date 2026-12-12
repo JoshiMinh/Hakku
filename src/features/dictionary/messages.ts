@@ -38,7 +38,7 @@ export async function handleDictionaryMessage(
         return { type: "ANALYZE_RESULT", payload: result };
       } catch (llmErr) {
         console.warn(
-          "[Hakkutsu] LLM analysis unavailable, using local tokenizer:",
+          "[Hakku] LLM analysis unavailable, using local tokenizer:",
           llmErr,
         );
         try {
@@ -46,7 +46,7 @@ export async function handleDictionaryMessage(
           return { type: "ANALYZE_RESULT", payload: fallbackResult };
         } catch (dictErr) {
           console.warn(
-            "[Hakkutsu] Local tokenizer failed, using dictionary fallback:",
+            "[Hakku] Local tokenizer failed, using dictionary fallback:",
             dictErr,
           );
           try {
@@ -88,7 +88,7 @@ export async function handleDictionaryMessage(
         return { type: "ANALYZE_PHRASE_RESULT", payload: result };
       } catch (err) {
         console.warn(
-          "[Hakkutsu] Phrase analysis failed, using local sentence tokens:",
+          "[Hakku] Phrase analysis failed, using local sentence tokens:",
           err,
         );
         const fallbackResult = await analyzeLocal(request.text, true, request.target_language);

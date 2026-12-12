@@ -39,10 +39,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release-assets
-          (cd .output/chrome-mv3 && zip -qr "../../release-assets/hakkutsu-${RELEASE_TAG}-chrome.zip" .)
-          zip -qr "release-assets/hakkutsu-${RELEASE_TAG}-chrome-unpacked.zip" .output/chrome-mv3
-          (cd .output/firefox-mv2 && zip -qr "../../release-assets/hakkutsu-${RELEASE_TAG}-firefox.zip" .)
-          zip -qr "release-assets/hakkutsu-${RELEASE_TAG}-firefox-unpacked.zip" .output/firefox-mv2
+          (cd .output/chrome-mv3 && zip -qr "../../release-assets/hakku-${RELEASE_TAG}-chrome.zip" .)
+          zip -qr "release-assets/hakku-${RELEASE_TAG}-chrome-unpacked.zip" .output/chrome-mv3
+          (cd .output/firefox-mv2 && zip -qr "../../release-assets/hakku-${RELEASE_TAG}-firefox.zip" .)
+          zip -qr "release-assets/hakku-${RELEASE_TAG}-firefox-unpacked.zip" .output/firefox-mv2
 
       # Configure these repository secrets to enable automatic store publishing.
       # Without them, GitHub release assets are still built and uploaded.
@@ -60,7 +60,7 @@ jobs:
             exit 0
           fi
           npx --yes chrome-webstore-upload-cli upload \
-            --source "release-assets/hakkutsu-${RELEASE_TAG}-chrome.zip" \
+            --source "release-assets/hakku-${RELEASE_TAG}-chrome.zip" \
             --extension-id "$EXTENSION_ID" \
             --publisher-id "$PUBLISHER_ID"
           npx --yes chrome-webstore-upload-cli publish \

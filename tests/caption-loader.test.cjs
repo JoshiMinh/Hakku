@@ -24,7 +24,7 @@ test("fast caption downloads do not launch fallback transports",async()=>clocked
   let fallback=0;
   global.fetch=async()=>({ok:true,text:async()=>captions});
   global.chrome={runtime:{sendMessage:async()=>{fallback++;throw new Error("unexpected");}}};
-  document.addEventListener("hakkutsu:request-youtube-caption-content",()=>fallback++);
+  document.addEventListener("hakku:request-youtube-caption-content",()=>fallback++);
   const {loadYouTubeCaptionTrack}=loader()("src/features/subtitles/youtube/youtube-caption-loader.ts");
   const result=await loadYouTubeCaptionTrack(track);
   assert.equal(result[0].text,"学校");await advance(1000);assert.equal(fallback,0);assert.equal(timers.size,0);
@@ -34,7 +34,7 @@ test("a stalled direct fetch uses page captions after 200ms and cancels the lose
   let aborted=0,background=0;
   global.fetch=(_url,{signal})=>new Promise((_resolve,reject)=>signal.addEventListener("abort",()=>{aborted++;reject(new Error("cancelled"));}));
   global.chrome={runtime:{sendMessage:async()=>{background++;return {};}}};
-  document.addEventListener("hakkutsu:request-youtube-caption-content",event=>document.dispatchEvent(new CustomEvent("hakkutsu:youtube-caption-content",{detail:{requestId:event.detail.requestId,text:captions}})));
+  document.addEventListener("hakku:request-youtube-caption-content",event=>document.dispatchEvent(new CustomEvent("hakku:youtube-caption-content",{detail:{requestId:event.detail.requestId,text:captions}})));
   const {loadYouTubeCaptionTrack}=loader()("src/features/subtitles/youtube/youtube-caption-loader.ts");
   let finished=false;const request=loadYouTubeCaptionTrack(track).then(result=>{finished=true;return result;});
   await advance(199);assert.equal(finished,false);await advance(200);assert.equal((await request)[0].text,"学校");
@@ -44,7 +44,7 @@ test("a stalled direct fetch uses page captions after 200ms and cancels the lose
 test("empty/error transports advance immediately and preserve background fallback",async()=>clocked(async({timers})=>{
   global.fetch=async()=>({ok:false,status:403});
   global.chrome={runtime:{sendMessage:async()=>({payload:{success:true,text:captions}})}};
-  document.addEventListener("hakkutsu:request-youtube-caption-content",event=>document.dispatchEvent(new CustomEvent("hakkutsu:youtube-caption-content",{detail:{requestId:event.detail.requestId,text:""}})));
+  document.addEventListener("hakku:request-youtube-caption-content",event=>document.dispatchEvent(new CustomEvent("hakku:youtube-caption-content",{detail:{requestId:event.detail.requestId,text:""}})));
   const {loadYouTubeCaptionTrack}=loader()("src/features/subtitles/youtube/youtube-caption-loader.ts");
   assert.equal((await loadYouTubeCaptionTrack(track))[0].start,1);assert.equal(timers.size,0);
 }));
@@ -53,7 +53,7 @@ test("track cancellation stops direct/page requests and clears delayed fallback 
   let cancelled=0;
   global.fetch=(_url,{signal})=>new Promise((_resolve,reject)=>signal.addEventListener("abort",()=>reject(new Error("cancelled"))));
   global.chrome={runtime:{sendMessage:async()=>{throw new Error("should not start");}}};
-  document.addEventListener("hakkutsu:cancel-youtube-caption-content",()=>cancelled++);
+  document.addEventListener("hakku:cancel-youtube-caption-content",()=>cancelled++);
   const {loadYouTubeCaptionTrack}=loader()("src/features/subtitles/youtube/youtube-caption-loader.ts");
   const controller=new AbortController();
   const request=loadYouTubeCaptionTrack(track,controller.signal);
@@ -65,7 +65,7 @@ test("original-format failures still retry JSON3 and clean up every attempt",asy
   const urls=[];
   global.fetch=async url=>{urls.push(url);return url.includes("fmt=json3")?{ok:true,text:async()=>captions}:{ok:false,status:403};};
   global.chrome={runtime:{sendMessage:async()=>({payload:{success:false,error:"blocked"}})}};
-  document.addEventListener("hakkutsu:request-youtube-caption-content",event=>document.dispatchEvent(new CustomEvent("hakkutsu:youtube-caption-content",{detail:{requestId:event.detail.requestId,error:"blocked"}})));
+  document.addEventListener("hakku:request-youtube-caption-content",event=>document.dispatchEvent(new CustomEvent("hakku:youtube-caption-content",{detail:{requestId:event.detail.requestId,error:"blocked"}})));
   const {loadYouTubeCaptionTrack}=loader()("src/features/subtitles/youtube/youtube-caption-loader.ts");
   assert.equal((await loadYouTubeCaptionTrack(track))[0].text,"学校");assert.equal(urls.length,2);assert.equal(timers.size,0);
 }));

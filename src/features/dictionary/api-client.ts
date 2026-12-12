@@ -1,5 +1,5 @@
 /**
- * API client for Hakkutsu.
+ * API client for Hakku.
  *
  * Provides typed methods for text analysis, phrase breakdown,
  * translation, and subtitle fetching.

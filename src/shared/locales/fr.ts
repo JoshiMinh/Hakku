@@ -1,6 +1,6 @@
 import { ankiFR } from "./anki-locales";
 /**
- * French UI Locale Strings for Hakkutsu (Français)
+ * French UI Locale Strings for Hakku (Français)
  */
 export const fr = {
   ...ankiFR,
@@ -12,7 +12,7 @@ export const fr = {
   app_subtitle: "Apprentissage & Paramètres",
   
   // Popup & Quick Translate (Short, single-line tabs)
-  popup_title: "Hakkutsu",
+  popup_title: "Hakku",
   popup_subtitle: "Immersion Japonaise",
   popup_tab_translate: "Traduire",
   popup_tab_review: "Révisions",
@@ -32,7 +32,7 @@ export const fr = {
   popup_ready: "Prêt à traduire.",
   
   // Quick Lookup / Inline Dictionary
-  dict_header_lookup: "Recherche Hakkutsu",
+  dict_header_lookup: "Recherche Hakku",
   dict_header_ai: "Analyse Syntaxique",
   dict_header_dict: "Dictionnaire",
   dict_badge_ai: "JMdict",

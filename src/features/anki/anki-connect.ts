@@ -209,16 +209,16 @@ export class AnkiConnectClient {
   }
 
   /**
-   * Export a vocabulary entry to Anki using Hakkutsu's card format or custom field map.
+   * Export a vocabulary entry to Anki using Hakku's card format or custom field map.
    */
   async exportVocabulary(
     data: AnkiExportData,
-    deckName: string = "Hakkutsu",
+    deckName: string = "Hakku",
     modelName: string = "Basic",
     fieldMap?: Record<string, string>
   ): Promise<number> {
     if (typeof data?.word !== "string" || !data.word.trim()) throw new Error("Choose a vocabulary word before exporting to Anki.");
-    const targetDeck = (deckName && deckName.trim()) || "Hakkutsu";
+    const targetDeck = (deckName && deckName.trim()) || "Hakku";
     const targetModel = (modelName && modelName.trim()) || "Basic";
 
     const modelFields = await this.getModelFields(targetModel);
@@ -229,13 +229,13 @@ export class AnkiConnectClient {
       ? `<div class="illustration" style="margin-top: 10px; text-align: center;"><img src="${escapeHtml(data.imageUrl)}" style="max-width: 280px; border-radius: 8px;" /></div>`
       : "";
 
-    const frontHtml = `<div class="hakkutsu-card">
+    const frontHtml = `<div class="hakku-card">
   <div class="word">${escapeHtml(data.word)}</div>
   <div class="reading">${escapeHtml(data.reading)}</div>
   ${data.jlptLevel ? `<div class="jlpt">${escapeHtml(data.jlptLevel)}</div>` : ""}
 </div>`;
 
-    const backHtml = `<div class="hakkutsu-card">
+    const backHtml = `<div class="hakku-card">
   <div class="meaning">${escapeHtml(data.meaning)}</div>
   <div class="pos">${escapeHtml(data.pos)}</div>
   ${data.sentence ? `<div class="sentence">${escapeHtml(data.sentence)}</div>` : ""}
@@ -296,7 +296,7 @@ export class AnkiConnectClient {
       modelName: targetModel,
       fields,
       options: { allowDuplicate: false },
-      tags: ["hakkutsu", data.jlptLevel || "unranked"].filter(Boolean),
+      tags: ["hakku", data.jlptLevel || "unranked"].filter(Boolean),
     };
 
     return this.addNote(note);

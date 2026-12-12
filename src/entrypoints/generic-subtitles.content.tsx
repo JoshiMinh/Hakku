@@ -17,7 +17,7 @@ export default defineContentScript({
   cssInjectionMode: "ui",
   async main(ctx) {
     const ui = await createShadowRootUi(ctx, {
-      name: "hakkutsu-generic-subtitles-host",
+      name: "hakku-generic-subtitles-host",
       position: "inline",
       anchor: () => {
         const video = findPrimaryVideo() || document.querySelector("video");

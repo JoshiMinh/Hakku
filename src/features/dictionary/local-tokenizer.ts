@@ -1,5 +1,5 @@
 /**
- * Local Japanese Tokenizer for Hakkutsu.
+ * Local Japanese Tokenizer for Hakku.
  * Uses Chrome's native Intl.Segmenter API for 100% offline, zero-latency,
  * robust word segmentation that works reliably in background service workers
  * and content scripts without heavy external dependencies.

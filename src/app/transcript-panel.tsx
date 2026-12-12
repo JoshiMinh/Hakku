@@ -24,13 +24,13 @@ export default function TranscriptPanel() {
     let generation = 0;
     const watch = (id: number) => {
       tabId = id;
-      window.dispatchEvent(new CustomEvent("hakkutsu:analysis-dismiss", { detail: { force: true } }));
+      window.dispatchEvent(new CustomEvent("hakku:analysis-dismiss", { detail: { force: true } }));
       setSnapshot(null);
       portRef.current?.postMessage({ type: "WATCH_TAB", tabId: id });
     };
     const connect = async () => {
       const currentGeneration = ++generation;
-      const port = chrome.runtime.connect({ name: "hakkutsu-transcript-panel" });
+      const port = chrome.runtime.connect({ name: "hakku-transcript-panel" });
       portRef.current = port;
       port.onMessage.addListener((message) => {
         if (stopped || port !== portRef.current) return;
@@ -39,8 +39,8 @@ export default function TranscriptPanel() {
         else if (message.type === "TRANSCRIPT_UNAVAILABLE") setSnapshot(null);
         else if (message.type === "CLOSE_TRANSCRIPT_PANEL") closePanel();
         else if (message.type === "TRANSCRIPT_LOOKUP_STATE") {
-          window.dispatchEvent(new CustomEvent(message.payload?.open ? "hakkutsu:analysis-opened" : "hakkutsu:analysis-closed"));
-          if (message.payload?.libraryUpdated) window.dispatchEvent(new Event("hakkutsu:srs-updated"));
+          window.dispatchEvent(new CustomEvent(message.payload?.open ? "hakku:analysis-opened" : "hakku:analysis-closed"));
+          if (message.payload?.libraryUpdated) window.dispatchEvent(new Event("hakku:srs-updated"));
         }
       });
       port.onDisconnect.addListener(() => {
@@ -73,8 +73,8 @@ export default function TranscriptPanel() {
     const load = () => void chrome.runtime.sendMessage({ type: "GET_ALL_SRS_CARDS" })
       .then((response) => { if (!stopped) setCards(response?.payload?.cards || []); }).catch(() => {});
     load();
-    window.addEventListener("hakkutsu:srs-updated", load);
-    return () => { stopped = true; window.removeEventListener("hakkutsu:srs-updated", load); };
+    window.addEventListener("hakku:srs-updated", load);
+    return () => { stopped = true; window.removeEventListener("hakku:srs-updated", load); };
   }, []);
   const savedWords = useMemo(() => new Set(cards.flatMap((card) => [card.word, card.reading].filter(Boolean) as string[])), [cards]);
   const cardMap = useMemo(() => new Map(cards.flatMap((card) => [card.word, card.reading].filter(Boolean).map((word) => [word!, card] as const))), [cards]);
@@ -82,7 +82,7 @@ export default function TranscriptPanel() {
   const retry = useCallback(() => portRef.current?.postMessage({ type: "RETRY_TRANSCRIPT" }), []);
   const lookup = useCallback((text: string, transient: boolean, token?: TokenAnalysis) => portRef.current?.postMessage({ type: "LOOKUP_TRANSCRIPT", payload: { text, transient, token } }), []);
   const dismissLookup = useCallback((force: boolean) => portRef.current?.postMessage({ type: "CANCEL_TRANSCRIPT_LOOKUP", payload: { force } }), []);
-  useEffect(() => { dismissLookup(true); window.dispatchEvent(new CustomEvent("hakkutsu:analysis-closed")); }, [snapshot?.sourceUrl, dismissLookup]);
+  useEffect(() => { dismissLookup(true); window.dispatchEvent(new CustomEvent("hakku:analysis-closed")); }, [snapshot?.sourceUrl, dismissLookup]);
   return <div className="hk-transcript-workspace">
     {snapshot ? <SubtitleScriptDrawer
       isOpen nativePanel onClose={closePanel}
@@ -93,7 +93,7 @@ export default function TranscriptPanel() {
       onLookup={lookup} onDismissLookup={dismissLookup}
     /> : <div className="hk-transcript-panel-empty" role="status">
       <h1>Video Script</h1>
-      <p>Open a video and load subtitles with Hakkutsu to read its transcript here.</p>
+      <p>Open a video and load subtitles with Hakku to read its transcript here.</p>
     </div>}
   </div>;
 }

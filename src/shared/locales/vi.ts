@@ -1,6 +1,6 @@
 import { ankiVI } from "./anki-locales";
 /**
- * Vietnamese UI Locale Strings for Hakkutsu
+ * Vietnamese UI Locale Strings for Hakku
  */
 export const vi = {
   ...ankiVI,
@@ -12,7 +12,7 @@ export const vi = {
   app_subtitle: "Học tập & Cài đặt",
   
   // Popup & Quick Translate (Short, single-line tabs)
-  popup_title: "Hakkutsu",
+  popup_title: "Hakku",
   popup_subtitle: "Học tiếng Nhật đắm chìm",
   popup_tab_translate: "Dịch",
   popup_tab_review: "Ôn tập",
@@ -32,7 +32,7 @@ export const vi = {
   popup_ready: "Sẵn sàng phân tích.",
   
   // Quick Lookup / Inline Dictionary
-  dict_header_lookup: "Hakkutsu Lookup",
+  dict_header_lookup: "Hakku Lookup",
   dict_header_ai: "Phân tích Cú pháp",
   dict_header_dict: "Từ điển",
   dict_badge_ai: "JMDict",
@@ -200,7 +200,7 @@ export const vi = {
 
   // Settings
   settings_title: "Cài đặt ứng dụng",
-  settings_subtitle: "Tùy chỉnh ngôn ngữ, từ điển và tiện ích Hakkutsu",
+  settings_subtitle: "Tùy chỉnh ngôn ngữ, từ điển và tiện ích Hakku",
   
   settings_lang_section: "Ngôn ngữ",
   settings_lang_label: "Ngôn ngữ đích",
