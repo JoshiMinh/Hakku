@@ -55,7 +55,7 @@ export default defineConfig({
   manifest: {
     name: "Hakku — Japanese Immersion",
     description: "Local-first open-source Japanese immersion extension with offline dictionary, Japanese parsing, SRS, and dual subtitles.",
-    version: "2.9",
+    version: "2.10",
     icons: {
       "16": "icon-16.png",
       "32": "icon-32.png",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.10 — 2026-12-12
+
+- Rename the extension to Hakku while preserving the former Hakkutsu name in the project record.
+- Migrate existing Hakkutsu settings and saved databases to Hakku storage names, with support for restoring existing backups.
+
 ## 2.9 — 2026-11-22
 
 - Use two-part release versions. This release includes the YouTube lookup and offline Hán-Việt fixes from 2.8.1.
