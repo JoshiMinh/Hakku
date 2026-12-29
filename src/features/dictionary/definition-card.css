@@ -54,14 +54,6 @@
   text-align: center;
 }
 
-.hk-definition__reading {
-  font-family: var(--hk-font-jp);
-  font-size: 13.5px;
-  font-weight: 500;
-  color: #f472b6;
-  line-height: 1;
-}
-
 .hk-definition__meta {
   display: flex;
   flex-wrap: wrap;

@@ -173,13 +173,20 @@ test("overlapping online dictionary requests share one fetch and isolate languag
     calls++;
     await new Promise(resolve => { release = resolve; });
     return { ok: true, json: async () => ({ data: [{ japanese: [{ word: "確認", reading: "かくにん" }],
-      senses: [{ english_definitions: ["confirmation"] }] }] }) };
+      senses: [
+        { english_definitions: ["confirmation", "verification"], parts_of_speech: ["Noun"] },
+        { english_definitions: ["checking", "ascertaining"] },
+      ] }] }) };
   };
   try {
     const { lookupWord } = loader()("src/features/dictionary/dictionary-lookup.ts");
     const first = lookupWord("確認", "en"), second = lookupWord(" 確認 ", "en");
     assert.equal(calls, 1); release();
-    assert.equal((await first).reading, "かくにん"); await second;
+    const result = await first;
+    assert.equal(result.reading, "かくにん");
+    assert.equal(result.meaning, "confirmation; verification; checking");
+    assert.deepEqual(result.definitions.map(sense => sense.glosses), [["confirmation", "verification"], ["checking", "ascertaining"]]);
+    await second;
     await lookupWord("確認", "en"); assert.equal(calls, 1);
     assert.equal((await lookupWord("学校", "vi")).meaning, "trường học");
     assert.equal((await lookupWord("学校", "en")).meaning, "school");

@@ -3,7 +3,9 @@ import { useState, useEffect, useRef } from "react";
 import type { TokenAnalysis } from "~/features/dictionary/types";
 import type { AnkiExportData } from "~/features/anki/types";
 import { resolveHanViet } from "~/shared/japanese/hanviet-dict";
-import { hasKanji, distributeFurigana, resolveSurfaceReading } from "~/shared/japanese/japanese";
+import { hasKanji, resolveSurfaceReading } from "~/shared/japanese/japanese";
+import { displaySenses } from "./dictionary-display";
+import { FuriganaText } from "./furigana-text";
 import { predictJlpt } from "~/shared/japanese/jlpt-classifier";
 import { JlptBadge, FrequencyBadge } from "~/shared/ui/badges";
 import { Volume2, BookmarkPlus, Copy, Check, Sparkles, BookOpen, MessageSquareText, Loader2, Image as ImageIcon } from "lucide-react";
@@ -86,7 +88,6 @@ export function DefinitionCard({
   const wordHasKanji = hasKanji(token.dictionary_form) || hasKanji(token.surface);
   const readingStr = resolveSurfaceReading(wordQuery,
     token.dictionary_reading || (typeof token.reading === "string" ? token.reading : token.reading?.hiragana));
-  const rubySegments = distributeFurigana(token.dictionary_form || token.surface, readingStr);
 
   // The visibility setting applies consistently across lookup, vocabulary and review.
   const hanViet = showHanViet && wordHasKanji
@@ -232,10 +233,11 @@ export function DefinitionCard({
     }
   };
 
-  const totalGlossCount = token.definitions.reduce((acc, d) => acc + d.glosses.length, 0);
+  const senses = displaySenses(token.definitions);
+  const senseCount = senses.length;
   const countLabel = isVietnamese
-    ? `${totalGlossCount} ${t("def_dict_count")}`
-    : `${totalGlossCount} ${totalGlossCount === 1 ? t("def_sense_single") : t("def_sense_plural")}`;
+    ? `${senseCount} ${t("def_dict_count")}`
+    : `${senseCount} ${senseCount === 1 ? t("def_sense_single") : t("def_sense_plural")}`;
 
   return (
     <div className="hk-definition hk-fade-in">
@@ -243,17 +245,8 @@ export function DefinitionCard({
       <div className="hk-definition__header">
         <div className="hk-definition__word-group">
           <div className="hk-definition__word-row">
-            <span className="hk-definition__word">
-              {rubySegments.map((seg, idx) =>
-                seg.ruby ? (
-                  <ruby key={idx} className="hk-ruby">
-                    {seg.text}
-                    <rt>{seg.ruby}</rt>
-                  </ruby>
-                ) : (
-                  <span key={idx}>{seg.text}</span>
-                )
-              )}
+            <span className="hk-definition__word" lang="ja">
+              <FuriganaText text={wordQuery} reading={readingStr} />
             </span>
             <button
               className="hk-btn-icon-subtle"
@@ -271,13 +264,8 @@ export function DefinitionCard({
             </button>
           </div>
           
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", marginTop: "4px" }}>
-            {wordHasKanji && readingStr && (
-              <span className="hk-definition__reading">
-                {readingStr}
-              </span>
-            )}
-            {hanViet && (
+          {hanViet && (
+            <div>
               <span style={{
                 fontSize: "11px",
                 fontWeight: 700,
@@ -290,8 +278,8 @@ export function DefinitionCard({
               }}>
                 {t("def_hanviet")}: {hanViet}
               </span>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         <div className="hk-definition__meta">
@@ -384,7 +372,7 @@ export function DefinitionCard({
       )}
 
       {/* Definitions Section */}
-      {token.definitions.length > 0 ? (
+      {senseCount > 0 ? (
         <div className="hk-definition__body">
           <div className="hk-dict-label-row">
             <span className="hk-dict-label" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
@@ -397,10 +385,11 @@ export function DefinitionCard({
           </div>
 
           <ol className="hk-definition__glosses">
-            {token.definitions.flatMap((def) =>
-              def.glosses.map((gloss, gi) => (
-                <li key={`${def.dictionary}-${gi}`} className="hk-definition__gloss">
-                  <span className="hk-definition__gloss-num">{gi + 1}</span>
+            {senses.map((sense, index) => {
+              const gloss = sense.glosses.join("; ");
+              return (
+                <li key={index} className="hk-definition__gloss">
+                  <span className="hk-definition__gloss-num">{index + 1}</span>
                   <span className="hk-definition__gloss-text">{gloss}</span>
                   <button
                     className="hk-btn-icon-subtle"
@@ -411,8 +400,8 @@ export function DefinitionCard({
                     <Volume2 size={13} />
                   </button>
                 </li>
-              ))
-            )}
+              );
+            })}
           </ol>
         </div>
       ) : (

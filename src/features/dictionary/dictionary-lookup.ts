@@ -6,6 +6,7 @@
 import { googleTranslateService } from "./google-translate";
 import { getHanViet } from "~/shared/japanese/hanviet-dict";
 import { containsJapanese, romajiToHiragana, sanitizeReading } from "~/shared/japanese/japanese";
+import type { DictionaryEntry } from "./types";
 
 export interface LookupResult {
   meaning: string;
@@ -14,6 +15,7 @@ export interface LookupResult {
   hanviet?: string;
   source?: string;
   frequency_rank?: number | null;
+  definitions?: DictionaryEntry[];
 }
 
 const MAX_LOOKUP_CACHE = 250;
@@ -183,11 +185,20 @@ export async function lookupWordEnglish(word: string): Promise<LookupResult> {
         ) || json.data[0];
 
         if (match) {
-          const englishDefs: string[] = match.senses
-            ?.flatMap((s: any) => s.english_definitions || [])
-            .slice(0, 3) || [];
-          
-          const meaning = englishDefs.join("; ");
+          const definitions: DictionaryEntry[] = (match.senses || []).map((sense: {
+            english_definitions?: string[];
+            parts_of_speech?: string[];
+            tags?: string[];
+            restrictions?: string[];
+            info?: string[];
+          }) => ({
+            dictionary: "jisho",
+            glosses: sense.english_definitions || [],
+            pos: sense.parts_of_speech || [],
+            field: null,
+            misc: [...(sense.tags || []), ...(sense.restrictions || []), ...(sense.info || [])],
+          }));
+          const meaning = definitions.flatMap(sense => sense.glosses).slice(0, 3).join("; ");
           // Search results may be related words rather than this headword.
           // Their meanings remain useful, but their readings are not furigana
           // for the requested surface (e.g. 食べ物 returned for 食べ).
@@ -198,7 +209,7 @@ export async function lookupWordEnglish(word: string): Promise<LookupResult> {
           const jlpt = match.jlpt?.length ? match.jlpt[0].replace(/jlpt-/i, "").toUpperCase() : undefined;
 
           if (meaning) {
-            const result: LookupResult = { meaning, jlpt, reading: reading || undefined, source: "jisho" };
+            const result: LookupResult = { meaning, jlpt, reading: reading || undefined, source: "jisho", definitions };
             setBoundedMap(lookupCache, cacheKey, result);
             return result;
           }
@@ -650,7 +661,8 @@ async function lookupWordUncached(word: string, targetLang: string = "vi"): Prom
     try {
       const translatedMeaning = await googleTranslateService.translate(enResult.meaning, lang, "en");
       const res = {
-        ...enResult,
+        reading: enResult.reading,
+        jlpt: enResult.jlpt,
         meaning: translatedMeaning || enResult.meaning,
         source: `JMdict (${lang.toUpperCase()})`
       };

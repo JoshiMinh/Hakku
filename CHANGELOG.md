@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.11 — 2026-12-29
+
+- Show inline furigana in Translate and show each headword reading once in Lookup.
+- Use Chrome’s on-device translator when available and add context to short Japanese UI labels for more natural English. Keep readings and dictionary results visible when translation is unavailable and offer a retry.
+- Remove duplicate word chips, dictionary entries, and glosses while preserving distinct senses and repeated words in the source text.
+
 ## 2.10 — 2026-12-12
 
 - Rename the extension to Hakku while preserving the former Hakkutsu name in the project record.

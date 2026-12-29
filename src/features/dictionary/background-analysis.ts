@@ -19,6 +19,7 @@ function dictionaryDefinitions(entries: DictEntry[]): DictionaryEntry[] {
 }
 
 function providerDefinitions(info: LookupResult | undefined): DictionaryEntry[] {
+  if (info?.definitions?.length) return info.definitions;
   return info?.meaning ? [{ dictionary: info.source || "Dict", glosses: [info.meaning], pos: ["Word"], field: null, misc: [] }] : [];
 }
 
@@ -94,14 +95,14 @@ export async function analyzeLocal(text: string, includeDefinitions = true, targ
     // Automatic subtitle readings use installed/bundled dictionaries only.
     // Definitions may use online dictionaries, without invoking phrase/LLM analysis.
     if (includeDefinitions) {
-      info = getCommonWord(lemma, language);
+      if (language === "en" || language === "vi") info = getCommonWord(lemma, language);
       if (!info && (language !== "en" || definitions.length === 0)) {
         try { info = await lookup(lemma); } catch { /* Retain local readings and definitions. */ }
       }
       if (!dictionaryReading) dictionaryReading = resolveSurfaceReading(lemma, info?.reading);
       if (!reading) reading = resolveSurfaceReading(surface, deriveInflectedReading(surface, lemma, dictionaryReading));
       const translated = providerDefinitions(info);
-      if (translated.length) definitions = translated;
+      if (translated.length && (language !== "en" || !definitions.length)) definitions = translated;
       else if (language !== "en" && definitions.length) {
         definitions = await Promise.all(definitions.map(async definition => {
           try {

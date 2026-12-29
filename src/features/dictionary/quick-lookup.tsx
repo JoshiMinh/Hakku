@@ -1,10 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Languages, RefreshCw, Trash2, Volume2 } from "lucide-react";
-import { apiClient } from "~/features/dictionary/api-client";
+import { analyzeLocal } from "./background-analysis";
+import { translateInBrowser } from "./browser-translation";
+import { groupDictionaryResults } from "./dictionary-display";
+import { FuriganaText } from "./furigana-text";
+import { googleTranslateService } from "./google-translate";
 import { ttsService } from "~/shared/browser/tts-service";
-import { useTranslation } from "~/shared/locales";
+import { getLanguageConfig, t as translateLabel, useTranslation } from "~/shared/locales";
 import { resolveHanViet } from "~/shared/japanese/hanviet-dict";
-import type { PhraseAnalyzeResponse } from "~/features/dictionary/types";
+import type { AnalyzeResponse, TokenAnalysis } from "./types";
+
+interface TranslateResult extends AnalyzeResponse {
+  translation: string;
+  targetLanguage: string;
+}
+
+async function requestTranslation(text: string, language: string): Promise<string> {
+  const localTranslation = await translateInBrowser(text.trim(), language);
+  if (localTranslation) return localTranslation;
+  const result = await googleTranslateService.requestTranslation(text, getLanguageConfig(language).googleTranslateCode);
+  return result.translation;
+}
 
 export function LoadingSpinner({ text = "Analyzing..." }: { text?: string }) {
   return (
@@ -22,8 +38,9 @@ export function LoadingSpinner({ text = "Analyzing..." }: { text?: string }) {
 export function TranslateQuickView() {
   const { t, lang, showHanViet } = useTranslation();
   const [inputText, setInputText] = useState("");
-  const [result, setResult] = useState<PhraseAnalyzeResponse | null>(null);
+  const [result, setResult] = useState<TranslateResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const requestIdRef = useRef(0);
   const shortcut =
@@ -34,29 +51,32 @@ export function TranslateQuickView() {
 
   const handleTranslate = useCallback(
     async (text?: string) => {
-      const textToAnalyze = (text ?? inputText).trim();
-      if (!textToAnalyze) return;
+      const textToAnalyze = text ?? inputText;
+      if (!textToAnalyze.trim()) return;
 
       const requestId = ++requestIdRef.current;
       setLoading(true);
+      setRetrying(false);
       setError(null);
       setResult(null);
 
       try {
-        const response = await apiClient.analyzePhrase({
-          text: textToAnalyze,
-          include_definitions: true,
-        });
-        if (requestId === requestIdRef.current) setResult(response);
+        const [analysis, translation] = await Promise.all([
+          analyzeLocal(textToAnalyze, true, lang),
+          requestTranslation(textToAnalyze, lang),
+        ]);
+        if (requestId === requestIdRef.current) {
+          setResult({ ...analysis, translation, targetLanguage: lang });
+        }
       } catch (e) {
         if (requestId === requestIdRef.current) {
-          setError(e instanceof Error ? e.message : t("popup_error_generic"));
+          setError(e instanceof Error ? e.message : translateLabel("popup_error_generic", lang));
         }
       } finally {
         if (requestId === requestIdRef.current) setLoading(false);
       }
     },
-    [inputText, t],
+    [inputText, lang],
   );
 
   useEffect(() => {
@@ -70,19 +90,26 @@ export function TranslateQuickView() {
     return () => chrome.runtime?.onMessage?.removeListener(listener);
   }, [handleTranslate]);
 
-  const handlePlayJapanese = () => {
-    if (result?.text) {
-      ttsService.playJapanese(result.text);
-    } else if (inputText) {
-      ttsService.playJapanese(inputText);
+  const retryTranslation = async () => {
+    if (!result || retrying) return;
+    const requestId = ++requestIdRef.current;
+    setRetrying(true);
+    try {
+      const translation = await requestTranslation(result.text, result.targetLanguage);
+      if (requestId === requestIdRef.current) setResult({ ...result, translation });
+    } finally {
+      if (requestId === requestIdRef.current) setRetrying(false);
     }
   };
 
-  const handlePlayTranslation = () => {
-    if (result?.translation) {
-      ttsService.playTargetLanguage(result.translation, lang);
-    }
-  };
+  const tokens = result?.tokens ?? [];
+  const chips = new Map<string, TokenAnalysis>();
+  for (const token of tokens) {
+    if (!token.is_japanese || !token.surface) continue;
+    const key = JSON.stringify([token.surface, token.dictionary_form || token.surface, token.reading.hiragana, token.dictionary_reading]);
+    if (!chips.has(key)) chips.set(key, token);
+  }
+  const dictionaryResults = groupDictionaryResults(tokens);
 
   return (
     <div className="hk-content hk-fade-in hk-translate-view">
@@ -129,6 +156,7 @@ export function TranslateQuickView() {
                   setResult(null);
                   setError(null);
                   setLoading(false);
+                  setRetrying(false);
                   inputRef.current?.focus();
                 }}
                 className="hk-translate-editor__clear"
@@ -192,183 +220,86 @@ export function TranslateQuickView() {
         </div>
       )}
 
-      {/* Structured Result Display */}
-      {result && !loading && (
-        <div
-          style={{
-            background: "var(--hk-bg-secondary)",
-            border: "1px solid var(--hk-border)",
-            borderRadius: "10px",
-            padding: "14px",
-            boxShadow: "var(--hk-shadow-sm)",
-          }}
-        >
-          {result.sentence_reading && (
-            <div
-              style={{
-                fontSize: "12px",
-                color: "var(--hk-accent-primary)",
-                marginBottom: "10px",
-                fontFamily: "var(--hk-font-jp)",
-                background: "rgba(168, 85, 247, 0.08)",
-                padding: "4px 8px",
-                borderRadius: "4px",
-                borderLeft: "3px solid var(--hk-accent-primary)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
+      {result && (
+        <div className="hk-translate-result">
+          <div className="hk-translate-result__line hk-translate-result__line--source">
+            <span className="hk-translate-result__text" lang="ja">
+              {result.tokens.map(token => token.surface).join("") === result.text
+                ? result.tokens.map((token, index) => (
+                  <FuriganaText key={index} text={token.surface} reading={token.reading.hiragana} />
+                ))
+                : result.text}
+            </span>
+            <button
+              type="button"
+              onClick={() => ttsService.playJapanese(result.text)}
+              className="hk-btn-icon-subtle"
+              title={t("def_play_audio_jp")}
             >
-              <span>{result.sentence_reading}</span>
-              <button
-                onClick={handlePlayJapanese}
-                className="hk-btn-icon-subtle"
-                title={t("def_play_audio_jp")}
-                style={{ padding: "2px" }}
-              >
-                <Volume2 size={13} />
-              </button>
-            </div>
-          )}
-
-          {result.translation && (
-            <div
-              style={{
-                fontSize: "14px",
-                color: "var(--hk-text-primary)",
-                marginBottom: "14px",
-                background: "rgba(20, 184, 166, 0.08)",
-                borderLeft: "3px solid #14b8a6",
-                padding: "8px 12px",
-                borderRadius: "4px",
-                lineHeight: "1.5",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "8px",
-              }}
-            >
-              <span>"{result.translation}"</span>
-              <button
-                onClick={handlePlayTranslation}
-                className="hk-btn-icon-subtle"
-                title={t("def_play_audio_trans")}
-                style={{ flexShrink: 0, padding: "2px" }}
-              >
-                <Volume2 size={13} />
-              </button>
-            </div>
-          )}
-
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "6px",
-              marginBottom: "16px",
-            }}
-          >
-            {result.tokens
-              .filter((t) => t.is_japanese && (t.dictionary_form || t.surface))
-              .map((token, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    padding: "4px 9px",
-                    background: "var(--hk-bg-tertiary)",
-                    border: "1px solid var(--hk-border)",
-                    borderRadius: "6px",
-                    fontSize: "13px",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <span
-                    style={{
-                      color: "var(--hk-text-primary)",
-                      fontWeight: 500,
-                      marginRight: "6px",
-                    }}
-                  >
-                    {token.surface}
-                  </span>
-                  <span
-                    style={{ color: "var(--hk-text-muted)", fontSize: "11px" }}
-                  >
-                    {token.dictionary_form || token.surface}
-                  </span>
-                </div>
-              ))}
+              <Volume2 size={14} aria-hidden="true" />
+            </button>
           </div>
 
-          {result.tokens.filter(
-            (t) => t.definitions && t.definitions.length > 0,
-          ).length > 0 && (
-            <div
-              style={{
-                borderTop: "1px solid var(--hk-border)",
-                paddingTop: "12px",
-              }}
-            >
-              <div
-                style={{
-                  fontSize: "11px",
-                  textTransform: "uppercase",
-                  color: "var(--hk-text-muted)",
-                  fontWeight: "bold",
-                  marginBottom: "8px",
-                  letterSpacing: "0.5px",
-                }}
-              >
-                {t("def_dict_label")}
-              </div>
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: "8px" }}
-              >
-                {result.tokens
-                  .filter((t) => t.definitions && t.definitions.length > 0)
-                  .slice(0, 5)
-                  .map((token, idx) => (
-                    <div
-                      key={idx}
-                      style={{
-                        fontSize: "13px",
-                        display: "flex",
-                        gap: "6px",
-                        alignItems: "center",
-                      }}
-                    >
-                      <strong
-                        style={{
-                          color: "var(--hk-text-primary)",
-                          minWidth: "70px",
-                        }}
-                      >
-                        {token.dictionary_form || token.surface}
-                      </strong>
-                      {showHanViet && resolveHanViet(token.dictionary_form, token.vietnamese_sound, token.surface) && (
-                        <span
-                          style={{
-                            fontSize: "11px",
-                            color: "#38bdf8",
-                            marginRight: "4px",
-                          }}
-                        >
-                          [{resolveHanViet(token.dictionary_form, token.vietnamese_sound, token.surface)}]
-                        </span>
-                      )}
-                      <span style={{ color: "var(--hk-text-muted)" }}>—</span>
-                      <span
-                        style={{ color: "var(--hk-text-secondary)", flex: 1 }}
-                      >
-                        {token.definitions?.[0]?.glosses
-                          ?.slice(0, 2)
-                          .join(", ")}
-                      </span>
-                    </div>
-                  ))}
-              </div>
+          <div className={`hk-translate-result__line hk-translate-result__line--${result.translation ? "translation" : "unavailable"}`}>
+            {result.translation ? (
+              <>
+                <span className="hk-translate-result__text" lang={result.targetLanguage}>{result.translation}</span>
+                <button
+                  type="button"
+                  onClick={() => ttsService.playTargetLanguage(result.translation, result.targetLanguage)}
+                  className="hk-btn-icon-subtle"
+                  title={t("def_play_audio_trans")}
+                >
+                  <Volume2 size={14} aria-hidden="true" />
+                </button>
+              </>
+            ) : (
+              <>
+                <span role="status">{t(retrying ? "popup_analyzing" : "popup_translation_unavailable")}</span>
+                <button
+                  type="button"
+                  className="hk-btn hk-translate-result__retry"
+                  onClick={() => void retryTranslation()}
+                  disabled={retrying}
+                >
+                  <RefreshCw size={14} className={retrying ? "hk-spin" : undefined} aria-hidden="true" />
+                  {t("popup_translation_retry")}
+                </button>
+              </>
+            )}
+          </div>
+
+          {chips.size > 0 && (
+            <div className="hk-translate-result__chips" lang="ja">
+              {[...chips].map(([key, token]) => (
+                <div key={key} className="hk-translate-result__chip">
+                  <strong>{token.surface}</strong>
+                  {token.dictionary_form && token.dictionary_form !== token.surface && <span>{token.dictionary_form}</span>}
+                </div>
+              ))}
             </div>
+          )}
+
+          {dictionaryResults.length > 0 && (
+            <section className="hk-translate-result__dictionary" aria-labelledby="translate-dictionary-heading">
+              <h2 id="translate-dictionary-heading" className="hk-dict-label">{t("def_dict_label")}</h2>
+              <dl>
+                {dictionaryResults.map(({ key, token, senses }) => {
+                  const hanViet = showHanViet && resolveHanViet(token.dictionary_form, token.vietnamese_sound, token.surface);
+                  return (
+                    <div key={key} className="hk-translate-result__entry">
+                      <dt>
+                        <strong lang="ja">{token.dictionary_form || token.surface}</strong>
+                        {hanViet && <span className="hk-translate-result__hanviet"> [{hanViet}]</span>}
+                      </dt>
+                      <dd>
+                        {senses.map((sense, index) => <div key={index}>{sense.glosses.join("; ")}</div>)}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </section>
           )}
         </div>
       )}

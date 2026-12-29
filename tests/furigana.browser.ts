@@ -91,10 +91,103 @@ const tests: Array<[string, () => Promise<void> | void]> = [
       useSettingsStore.setState({settings:{...saved,showHanViet:false}});
       await until(() => !mount.textContent!.includes("PHÁ KHÍ"));
       render("食べた", undefined, {dictionary_form:"食べる", dictionary_reading:"たべる", reading:{hiragana:"たべた",romaji:""}});
-      await until(() => mount.querySelector(".hk-definition__reading")?.textContent === "たべる");
+      await until(() => mount.querySelector(".hk-definition__word rt")?.textContent === "た");
       render("食べた", undefined, {dictionary_form:"食べる", reading:{hiragana:"たべた",romaji:""}});
-      await until(() => !mount.querySelector(".hk-definition__reading"));
+      await until(() => !mount.querySelector(".hk-definition__word rt"));
+
+      const firstSense = { dictionary: "jisho", glosses: ["Hokkaido (island)", "Hokkaido", "HOKKAIDO (island)"], pos: ["Proper noun"], field: null, misc: [] };
+      useSettingsStore.setState({settings:{...saved,targetLanguage:"en"}});
+      render("北海道", undefined, { dictionary_reading: "ほっかいどう", definitions: [firstSense, firstSense, { ...firstSense, glosses: ["Hokkaido Prefecture"] }] });
+      await until(() => mount.querySelector(".hk-dict-count-badge")?.textContent === "2 senses");
+      equal(mount.querySelector(".hk-definition__word rt")?.textContent, "ほっかいどう");
+      equal(mount.textContent!.match(/ほっかいどう/g)?.length, 1);
+      equal([...mount.querySelectorAll(".hk-definition__gloss-text")].map(node => node.textContent), ["Hokkaido (island)", "Hokkaido Prefecture"]);
+      equal(mount.querySelector(".hk-dict-label")?.textContent, "Definitions");
     } finally { root.unmount(); mount.remove(); useSettingsStore.setState({settings:saved}); }
+  }],
+  ["Translate shows inline readings, unique results and a working retry", async () => {
+    const [{ createRoot }, { createElement }, { TranslateQuickView }, { useSettingsStore }] = await Promise.all([
+      import("react-dom/client"), import("react"), import("../src/features/dictionary/quick-lookup"), import("../src/features/settings/settings-store"),
+      import("../src/styles/global.css"),
+    ]);
+    const saved = useSettingsStore.getState().settings;
+    const db = await getDB();
+    const fixtureEntries = [["件", "けん", "case"], ["新しい", "あたらしい", "new"], ["通知", "つうち", "notification"], ["ありがとう", "ありがとう", "thanks"]];
+    const ids = fixtureEntries.map(([word]) => `translate-test:${word}`);
+    const phrase = "件の新しい通知。\n通知";
+    const originalFetch = globalThis.fetch;
+    const originalTranslator = Object.getOwnPropertyDescriptor(globalThis, "Translator");
+    let attempts = 0;
+    let releaseRetry: (() => void) | undefined;
+    const mount = document.createElement("div");
+    mount.className = "hk-popup";
+    mount.style.width = "320px";
+    document.body.append(mount);
+    const root = createRoot(mount);
+    try {
+      Object.defineProperty(globalThis, "Translator", { configurable: true, value: undefined });
+      useSettingsStore.setState({ settings: { ...saved, targetLanguage: "en" } });
+      for (const [index, [word, kana, gloss]] of fixtureEntries.entries()) {
+        await db.put("jmdict", { id: ids[index], kanjiElements: [word], readingElements: [kana], senses: [{ glosses: [gloss, gloss], partOfSpeech: ["Word"] }] });
+      }
+      globalThis.fetch = async (input) => {
+        const url = new URL(String(input));
+        equal([url.hostname, url.searchParams.get("tl")], ["translate.googleapis.com", "en"]);
+        if (url.searchParams.get("q") === "ありがとう") return Response.json([[["Thank you."]]]);
+        equal(url.searchParams.get("q"), phrase);
+        if (++attempts === 1) return Response.json([[]]);
+        await new Promise<void>(resolve => { releaseRetry = resolve; });
+        if (attempts === 2) return new Response(null, { status: 503 });
+        return Response.json([[["A new notification about the matter."], ["\nNotification."], [" Notification."]]]);
+      };
+
+      root.render(createElement(TranslateQuickView));
+      await until(() => !!mount.querySelector("textarea"));
+      const input = mount.querySelector("textarea")!;
+      const submit = mount.querySelector<HTMLButtonElement>(".hk-translate-editor__submit")!;
+      const enterText = async (text: string) => {
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(input, text);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        await until(() => input.defaultValue === text && !submit.disabled);
+        submit.click();
+      };
+      await enterText(phrase);
+      await until(() => mount.textContent!.includes("Translation unavailable"));
+      const source = mount.querySelector(".hk-translate-result__line--source .hk-translate-result__text")!;
+      equal([...source.querySelectorAll("rt")].map(rt => rt.textContent), ["けん", "あたら", "つうち", "つうち"]);
+      const plain = source.cloneNode(true) as Element;
+      plain.querySelectorAll("rt").forEach(rt => rt.remove());
+      equal(plain.textContent, phrase);
+      equal([...mount.querySelectorAll(".hk-translate-result__chip")].map(chip => chip.textContent), ["件", "の", "新しい", "通知"]);
+      equal([...mount.querySelectorAll(".hk-translate-result__entry dd")].filter(row => row.textContent === "notification").length, 1);
+      assert(mount.scrollWidth <= 320, "Translate results fit the narrow popup");
+
+      const retry = mount.querySelector<HTMLButtonElement>(".hk-translate-result__retry")!;
+      retry.click();
+      await until(() => attempts === 2 && retry.disabled);
+      releaseRetry?.();
+      await until(() => attempts === 2 && !retry.disabled && mount.textContent!.includes("Translation unavailable"));
+      retry.click();
+      await until(() => attempts === 3 && retry.disabled);
+      assert(source.isConnected && !!mount.querySelector(".hk-translate-result__dictionary"), "Analysis stays visible while retrying");
+      releaseRetry?.();
+      await until(() => !!mount.querySelector(".hk-translate-result__line--translation"));
+      equal(mount.querySelector("[lang='en']")?.textContent, "A new notification about the matter.\nNotification. Notification.");
+
+      await enterText("ありがとう");
+      await until(() => mount.querySelector("[lang='en']")?.textContent === "Thank you.");
+      equal(mount.querySelector(".hk-translate-result__line--source .hk-translate-result__text")?.textContent, "ありがとう");
+      equal(mount.querySelectorAll(".hk-translate-result__line--source rt").length, 0);
+    } finally {
+      releaseRetry?.();
+      root.unmount();
+      mount.remove();
+      useSettingsStore.setState({ settings: saved });
+      globalThis.fetch = originalFetch;
+      if (originalTranslator) Object.defineProperty(globalThis, "Translator", originalTranslator);
+      else Reflect.deleteProperty(globalThis, "Translator");
+      await Promise.all(ids.map(id => db.delete("jmdict", id)));
+    }
   }],
   ["Enable adds readings; disable restores exact text", async () => {
     setup("<p>  学校。日本！\n</p>"); const before = fixture.textContent;
